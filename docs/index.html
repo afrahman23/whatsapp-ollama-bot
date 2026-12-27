@@ -854,21 +854,15 @@ cp .env.sample .env
 docker compose up -d --build</code></pre>
         </div>
 
-        <div class="callout info">
-          <div class="callout-title">ℹ️ Setup File <code>.env</code> dari <code>.env.sample</code></div>
-          <p>Salin/rename <code>.env.sample</code> menjadi <code>.env</code> <strong>sebelum</strong> menjalankan <code>docker compose up -d --build</code> agar bind-mount <code>./.env:/app/.env</code> tidak dibuat sebagai folder kosong. Disarankan memakai <code>cp</code> (bukan <code>mv</code>) agar file <code>.env.sample</code> tetap utuh saat <code>git pull</code>. Nilai konfigurasi dapat diubah langsung di <code>.env</code> atau melalui ikon <strong>⚙️</strong> di Dashboard.</p>
-        </div>
-
-        <div class="callout warn">
-          <div class="callout-title">⚠️ Catatan Tujuan Clone</div>
-          <p>Gunakan <code>cd ~ &amp;&amp; git clone https://github.com/afrahman23/whatsapp-ollama-bot</code> (bukan <code>git clone ... ~/</code> langsung) karena Git menolak folder home yang tidak kosong.</p>
-        </div>
-
-        <p>Pantau log bila diperlukan lalu buka Web Dashboard di <strong><a href="http://localhost:3000/" target="_blank" rel="noopener">http://localhost:3000/</a></strong>:</p>
+        <p>Pastikan container berjalan dengan <code>docker ps</code>:</p>
         <div class="code-wrap">
           <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-          <pre><code>docker compose logs -f</code></pre>
+          <pre><code>docker ps
+# CONTAINER ID   IMAGE                             COMMAND                  CREATED         STATUS         PORTS                      NAMES
+# e3c7e074753f   whatsapp-ollama-group-bot:local   "docker-entrypoint.s…"   9 seconds ago   Up 9 seconds   127.0.0.1:3000->3000/tcp   wa-group-bot</code></pre>
         </div>
+
+        <p>Buka <strong><a href="http://localhost:3000/" target="_blank" rel="noopener">http://localhost:3000/</a></strong> → langsung ke <strong>Panel 2</strong> dan scan <strong>QR code</strong> dari HP yang dikhususkan untuk WA bot. <em>(Opsional cek log: <code>docker compose logs -f</code>.)</em></p>
       </section>
 
       <section id="dashboard">

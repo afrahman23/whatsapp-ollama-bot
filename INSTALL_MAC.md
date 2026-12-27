@@ -124,42 +124,24 @@ Buka aplikasi **OrbStack** sekali dari *Applications* / *Spotlight* hingga engin
 
 Ollama di Tahap 1 kini berperan sebagai backend inferensi lokal bagi aplikasi chatbot WhatsApp ini.
 
-1. **Clone repository ke folder home**:
+1. **Clone repo, salin `.env`, & jalankan container**:
 
    ```bash
    cd ~
    git clone https://github.com/afrahman23/whatsapp-ollama-bot
    cd whatsapp-ollama-bot
-   ```
-
-   > [!WARNING]
-   > Gunakan `cd ~ && git clone https://github.com/afrahman23/whatsapp-ollama-bot` (bukan `git clone ... ~/` secara langsung), karena Git akan menolak tujuan `~/` yang sudah berisi file lain.
-
-2. **Salin/rename `.env.sample` menjadi `.env`** (wajib dilakukan sebelum `docker compose up` agar bind-mount `./.env:/app/.env` tidak dibuat sebagai folder kosong):
-
-   ```bash
    cp .env.sample .env
-   ```
-
-   *(Gunakan `cp` agar file `.env.sample` tetap utuh di repo saat `git pull`. Nilai di dalam `.env` dapat disesuaikan langsung atau diedit melalui ikon **⚙️** di Dashboard setelah container berjalan.)*
-
-3. **Build dan jalankan container dengan Docker Compose**:
-
-   ```bash
    docker compose up -d --build
    ```
 
-4. **Pantau log startup** (opsional):
-
-   ```bash
-   docker compose logs -f
-   ```
-
-5. **Buka Web Dashboard** di browser:
+2. **Pastikan container berjalan** dengan `docker ps`:
 
    ```text
-   http://localhost:3000/
+   CONTAINER ID   IMAGE                             COMMAND                  CREATED         STATUS         PORTS                      NAMES
+   e3c7e074753f   whatsapp-ollama-group-bot:local   "docker-entrypoint.s…"   9 seconds ago   Up 9 seconds   127.0.0.1:3000->3000/tcp   wa-group-bot
    ```
+
+3. **Buka `http://localhost:3000/`** → langsung ke **Panel 2** dan scan **QR code** dari HP yang dikhususkan untuk WA bot. *(Opsional cek log: `docker compose logs -f`.)*
 
 ---
 

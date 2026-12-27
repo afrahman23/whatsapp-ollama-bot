@@ -110,15 +110,18 @@ cp .env.sample .env
 docker compose up -d --build
 ```
 
-> **Penting:** Salin/rename `.env.sample` menjadi `.env` **sebelum** menjalankan `docker compose up -d --build` agar bind-mount `./.env:/app/.env` tidak dibuat sebagai folder kosong. Disarankan memakai `cp` (bukan `mv`) agar template `.env.sample` tetap utuh saat `git pull`. Sesuaikan nilainya langsung di `.env` atau lewat ikon **⚙️** di Dashboard.
-
-Pantau log startup (opsional):
+Pastikan container berjalan dengan `docker ps`:
 
 ```bash
-docker compose logs -f
+docker ps
 ```
 
-Buka Web Dashboard di browser: **`http://localhost:3000/`**.
+```text
+CONTAINER ID   IMAGE                             COMMAND                  CREATED         STATUS         PORTS                      NAMES
+e3c7e074753f   whatsapp-ollama-group-bot:local   "docker-entrypoint.s…"   9 seconds ago   Up 9 seconds   127.0.0.1:3000->3000/tcp   wa-group-bot
+```
+
+Buka **`http://localhost:3000/`** → langsung ke **Panel 2** dan scan **QR code** dari HP yang dikhususkan untuk WA bot. *(Opsional cek log: `docker compose logs -f`.)*
 
 ---
 
