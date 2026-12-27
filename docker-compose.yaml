@@ -1,0 +1,26 @@
+services:
+  wa-group-bot:
+    build: .
+    image: whatsapp-ollama-group-bot:local
+    container_name: wa-group-bot
+    restart: unless-stopped
+    ports:
+      # Hanya dibuka di localhost Mac agar Dashboard tetap aman
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Menghubungkan container ke Ollama lokal yang berjalan di MacBook (OrbStack / Docker Desktop)
+      OLLAMA_HOST: host.docker.internal
+      OLLAMA_PORT: "11434"
+      WEB_HOST: "0.0.0.0"
+      TZ: Asia/Jakarta
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./auth_info:/app/auth_info
+      - ./.env:/app/.env
+      - ./state_daftar_grup.json:/app/state_daftar_grup.json
+      - ./pembayaran.csv:/app/pembayaran.csv
+      - ./bot.log:/app/bot.log
+      - ./groups_cache.json:/app/groups_cache.json
+      - ./command_queue.json:/app/command_queue.json
+      - ./data_pembayaran:/app/data_pembayaran

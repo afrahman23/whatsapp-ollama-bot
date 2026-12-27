@@ -1,0 +1,273 @@
+---
+title: Panduan Instalasi & Konfigurasi macOS
+description: Panduan langkah demi langkah bagi pengguna Mac untuk menjalankan WhatsApp Ollama Bot menggunakan Baileys WebSocket, Ollama lokal (qwen3:8b), dan OrbStack.
+order: 1
+---
+
+# Panduan Instalasi & Konfigurasi — macOS (End User)
+
+Aplikasi ini menghubungkan **WhatsApp** ke **server Ollama lokal** di Mac menggunakan **Baileys WebSocket** (tanpa Chrome/Chromium/Puppeteer), dilengkapi **Web Dashboard** untuk konfigurasi, manajemen grup, file event CSV, dan verifikasi pembayaran.
+
+```mermaid
+flowchart LR
+    U["End User / Admin (Browser)"] -->|"http://localhost:3000"| C["Container: wa-group-bot\n(OrbStack / Docker Compose)"]
+    WA["WhatsApp & Grup WA"] <-->|"Baileys WebSocket"| C
+    C -->|"http://host.docker.internal:11434"| O["Ollama Lokal di Mac\n(qwen3:8b)"]
+```
+
+> [!NOTE]
+> Dokumentasi ini dirancang rapi dalam format Markdown ber-*frontmatter* agar siap dibaca di GitHub maupun dimasukkan langsung ke folder `content/` pada situs dokumentasi [CelestialDocs](https://celestialdocs.hyperoot.dev/) ([GitHub](https://github.com/HYP3R00T/CelestialDocs)).
+
+---
+
+## Ringkasan Prasyarat (To-Do Cepat)
+
+- [ ] **Git** terinstal (melalui Homebrew)
+- [ ] **Ollama** aktif di lokal dengan model **`qwen3:8b`** (atau sesuai spesifikasi Mac)
+- [ ] **OrbStack** terinstal sebagai Docker engine di Mac
+- [ ] Repo di-clone, salin `.env.sample` → `.env`, & jalankan `docker compose up -d --build`
+- [ ] Web Dashboard dibuka di `http://localhost:3000/`
+
+---
+
+## Tahap 1 — Preparing (Prasyarat di MacBook)
+
+### 1. Instal Git melalui Homebrew
+
+Buka **Terminal**, lalu pasang Homebrew (lewati jika sudah terinstal):
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+Pasang dan verifikasi Git:
+
+```bash
+brew install git
+git --version
+```
+
+### 2. Instal Ollama & Unduh Model Lokal (`qwen3:8b`)
+
+Unduh Ollama untuk macOS dari [ollama.com/download/mac](https://ollama.com/download/mac) **atau** jalankan melalui Terminal:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+ollama
+```
+
+> [!TIP]
+> Pemilihan model LLM lokal bebas disesuaikan dengan spesifikasi Mac Anda.
+> Contoh pada panduan ini menggunakan **`qwen3:8b`** di **MacBook Air M4 (16 GB RAM)**.
+> Referensi ukuran & performa model:
+> - [Run Local AI on Mac — Refurb.me](https://www.refurb.me/blog/run-local-ai-on-mac)
+> - [Apple M4 16GB LLM Benchmark — LlamaPerf](https://llamaperf.com/gpu/m4-16gb)
+> - [Daftar Model — Ollama Library](https://ollama.com/library)
+
+Unduh dan jalankan model `qwen3:8b` (tunggu hingga selesai mengunduh ±5,2 GB):
+
+```bash
+ollama run qwen3:8b
+```
+
+*(Tekan `Ctrl + D` atau ketik `/bye` untuk keluar dari sesi prompt interaktif.)*
+
+#### Verifikasi Model Tersedia
+
+```bash
+ollama list
+```
+
+Contoh output:
+
+```text
+NAME        ID              SIZE      MODIFIED
+qwen3:8b    500a1f067a9f    5.2 GB    5 days ago
+```
+
+#### Testing Generate Text (API Lokal Ollama)
+
+```bash
+curl http://localhost:11434/api/generate -d '{
+  "model": "qwen3:8b",
+  "prompt": "Jelaskan cara kerja Ollama secara singkat",
+  "stream": false
+}'
+```
+
+#### Cek Status GPU/RAM Model Berjalan
+
+```bash
+ollama ps
+```
+
+Contoh output:
+
+```text
+NAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
+qwen3:8b    500a1f067a9f    5.6 GB    100% GPU     4096       llamacpp    4 minutes from now
+```
+
+### 3. Instal OrbStack (Docker Engine untuk macOS)
+
+OrbStack digunakan untuk menjalankan aplikasi Node.js WhatsApp Bot dalam satu container ringan:
+
+```bash
+brew install orbstack
+```
+
+Buka aplikasi **OrbStack** sekali dari *Applications* / *Spotlight* hingga engine berstatus aktif.
+
+---
+
+## Tahap 2 — Instalasi Aplikasi
+
+Ollama di Tahap 1 kini berperan sebagai backend inferensi lokal bagi aplikasi chatbot WhatsApp ini.
+
+1. **Clone repository ke folder home**:
+
+   ```bash
+   cd ~
+   git clone https://github.com/afrahman23/whatsapp-ollama-bot
+   cd whatsapp-ollama-bot
+   ```
+
+   > [!WARNING]
+   > Gunakan `cd ~ && git clone https://github.com/afrahman23/whatsapp-ollama-bot` (bukan `git clone ... ~/` secara langsung), karena Git akan menolak tujuan `~/` yang sudah berisi file lain.
+
+2. **Salin/rename `.env.sample` menjadi `.env`** (wajib dilakukan sebelum `docker compose up` agar bind-mount `./.env:/app/.env` tidak dibuat sebagai folder kosong):
+
+   ```bash
+   cp .env.sample .env
+   ```
+
+   *(Gunakan `cp` agar file `.env.sample` tetap utuh di repo saat `git pull`. Nilai di dalam `.env` dapat disesuaikan langsung atau diedit melalui ikon **⚙️** di Dashboard setelah container berjalan.)*
+
+3. **Build dan jalankan container dengan Docker Compose**:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. **Pantau log startup** (opsional):
+
+   ```bash
+   docker compose logs -f
+   ```
+
+5. **Buka Web Dashboard** di browser:
+
+   ```text
+   http://localhost:3000/
+   ```
+
+---
+
+## Tahap 3 — Konfigurasi Awal Lewat Web Dashboard
+
+Gunakan dashboard `http://localhost:3000/` dari atas ke bawah:
+
+| Bagian Dashboard | Langkah yang Dilakukan |
+| :--- | :--- |
+| **Header Kanan Atas (`⚙️`)** | Klik ikon **⚙️** untuk membuka pop-up **Konfigurasi Tunggal (.env)** → sesuaikan `AUTHORIZED_ADMINS`, `DASHBOARD_PASSWORD`, `OPERATOR_WA`, nominal iuran, dll. → klik **💾 Simpan .env**. |
+| **1. Auto-Deteksi Ollama & Model** | Klik **🔍 Deteksi Ollama** → pilih model `qwen3:8b` (terhubung ke `host.docker.internal:11434`) → klik **Simpan ke .env**. |
+| **2. Koneksi WA & Scan QR** | Klik **🔄 Refresh** → scan QR code melalui WhatsApp di ponsel (**Settings → Linked Devices → Link a Device**). |
+| **3. Auto-Deteksi Grup WA Bot** | Klik **🔍 Deteksi Grup ID** → pastikan bot berstatus **Admin ✅** pada grup target → klik **Pilih**. |
+| **Header Kanan Atas (`🔄 Restart Bot WA`)** | Klik **🔄 Restart Bot WA** agar semua perubahan `.env` langsung aktif. |
+
+### Referensi Variabel `.env` Utama
+
+| Variabel | Contoh Nilai | Keterangan |
+| :--- | :--- | :--- |
+| `OLLAMA_HOST` | `localhost` *(otomatis `host.docker.internal` di Docker)* | Host server Ollama lokal |
+| `OLLAMA_PORT` | `11434` | Port API Ollama lokal |
+| `OLLAMA_MODEL` | `qwen3:8b` | Nama model LLM aktif |
+| `TARGET_GROUP_ID` | `120363432531973140@g.us` | ID grup WA yang dipantau bot |
+| `ACTIVE_EVENT` | `20261227_futsal#1` | Kode event aktif (`YYYYMMDD_event#ke`) |
+| `CSV_FILE` | `./data_pembayaran/pembayaran_20261227_futsal#1.csv` | Lokasi file CSV pembayaran aktif |
+| `AUTHORIZED_ADMINS` | `08119988105` | Nomor WA admin yang boleh memakai `/lunas` |
+| `OPERATOR_WA` | `08119988105` | Nomor tujuan testing kirim list kosong |
+| `REFUND_DEADLINE_HOURS` | `72` | Batas waktu refund (3×24 jam) |
+| `DASHBOARD_PASSWORD` | `ganti-password-anda` | Password konfirmasi untuk `/lunas`, `/hapus`, `/refund`, & reset event |
+
+> [!WARNING]
+> Jangan meng-commit folder `auth_info/` maupun file `.env` ke GitHub publik karena menyimpan sesi WhatsApp dan kredensial admin.
+
+---
+
+## Tahap 4 — Penggunaan Harian (Panel 4–7)
+
+### Panel 4 — File Event & Tag Grup Otomatis (`YYYYMMDD_event#ke`)
+
+1. **Penamaan file CSV**: gunakan format `pembayaran_YYYYMMDD_event#ke.csv` atau `YYYYMMDD_event#ke.csv`.
+   - `pembayaran_20261227_futsal#1.csv` → **`Event '#futsal 1, tanggal 27 Desember 2026'`**
+   - `pembayaran_20270103_futsal#2.csv` → **`Event '#futsal 2, tanggal 3 Januari 2027'`**
+2. **Upload atau Pilih File**: unggah CSV baru lewat **⬆ Upload & Aktifkan** (tersimpan di `./data_pembayaran/`) atau pilih dari dropdown lalu klik **✔ Aktifkan**.
+3. **Preview**: buka lipatan **👀 Lihat preview teks list pendaftaran kosong** untuk memeriksa format:
+   ```text
+   Event '#futsal 1, tanggal 27 Desember 2026'
+   1. 
+   2. 
+   3. 
+   4. 
+   ```
+4. **Testing ke Nomor Operator WA**: masukkan nomor operator (mis. `08119988105`) lalu klik **🧪 Test ke Operator WA** untuk memeriksa tampilan pesan di WhatsApp pribadi.
+5. **Kirim ke Grup WA (Approved)**: centang **Kirim list pendaftaran kosong ke grup WA otomatis setelah checklist dan klik tombol approved**, lalu klik **✅ Approved & Kirim ke Grup** dan konfirmasi dialog.
+
+### Panel 5 — Kontrol Anggota
+
+- **`/lunas`**: menandai anggota lunas, membuat nomor invoice, mengirim kwitansi, dan memasukkan nama ke daftar resmi event aktif.
+- **`/hapus`**: menandai status `BATAL_PENDING_REFUND`, menghapus nama dari list aktif, dan mengirim list terbaru ke grup.
+- **`/refund`**: memproses refund (dibatasi `REFUND_DEADLINE_HOURS`, default 72 jam).
+
+### Panel 6 — State List Aktif (`state_daftar_grup.json`)
+
+- Memantau daftar peserta & *timestamp* WhatsApp per event.
+- Untuk event mingguan/bulanan baru, pilih tag/event pada dropdown lalu klik **🗑️ Reset Event** (memerlukan password admin).
+
+### Panel 7 — Status Log & Token AI
+
+- Memantau status koneksi WA, sinkronisasi grup, perintah dashboard, dan penggunaan token Ollama (`Model`, `Token In`, `Token Out`).
+
+---
+
+## Checklist Screenshot Dashboard (`images/`)
+
+Simpan tangkapan layar Mac (`Cmd + Shift + 4`) di folder `images/` dengan nama berikut agar dokumentasi visual lengkap:
+
+- [ ] `images/dashboard-overview.png` — tampilan utama Panel 1–3 & header (`⚙️` + `🔄 Restart Bot WA`)
+- [ ] `images/dashboard-env-modal.png` — pop-up **Konfigurasi Tunggal (.env)** setelah klik ikon `⚙️`
+- [ ] `images/dashboard-event.png` — Panel 4 (**File Event, Test Operator & Approved Grup**)
+- [ ] `images/dashboard-members-state.png` — Panel 5–7 (**Kontrol Anggota, State Reset & Log Token AI**)
+
+Setelah file gambar disimpan, tambahkan ke bagian terkait dengan sintaks:
+
+```markdown
+![Tampilan Utama Web Dashboard](images/dashboard-overview.png)
+![Pop-up Konfigurasi .env](images/dashboard-env-modal.png)
+![Panel Event, Testing & Approved](images/dashboard-event.png)
+![Kontrol Anggota, State & Log AI](images/dashboard-members-state.png)
+```
+
+---
+
+## Menghentikan & Merawat Layanan
+
+```bash
+# Lihat status container
+docker compose ps
+
+# Hentikan bot WhatsApp & dashboard
+docker compose down
+
+# Hentikan model Ollama untuk melepas RAM/GPU
+ollama stop qwen3:8b
+```
+
+## Opsi Publikasi ke CelestialDocs
+
+Untuk menampilkan panduan ini dengan antarmuka dokumentasi bergaya modern seperti [CelestialDocs](https://celestialdocs.hyperoot.dev/):
+
+1. Clone template [HYP3R00T/CelestialDocs](https://github.com/HYP3R00T/CelestialDocs).
+2. Salin `INSTALL_MAC.md` ke folder `content/` dan folder `images/` ke lokasi aset statis CelestialDocs.
+3. Sesuaikan `frontmatter` (`title`, `description`, `order`) sesuai struktur koleksi/tab yang diinginkan.

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WA Bot Control Panel</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --green: #16a34a;
+            --red: #dc2626;
+            --amber: #d97706;
+            --code-bg: #0f172a;
+            --code-text: #38bdf8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+        }
+
+        /* Header */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+            padding: 0.9rem 1.25rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        .brand h2 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+        .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+        .topbar-actions { display: flex; align-items: center; gap: 0.6rem; }
+
+        /* Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+        .card {
+            background: var(--card);
+            padding: 1.25rem 1.35rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            min-width: 0;
+        }
+        .card-full { margin-bottom: 1.25rem; }
+        .hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.85rem;
+        }
+        h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+        .divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+        /* Buttons */
+        button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+        }
+        button:hover:not(:disabled) { opacity: 0.92; }
+        button:active:not(:disabled) { transform: scale(0.98); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button.sec { background: #e2e8f0; color: var(--text); }
+        button.grn { background: var(--green); }
+        button.red { background: var(--red); }
+        button.amb { background: var(--amber); }
+        button.icon-btn {
+            width: 38px;
+            height: 36px;
+            padding: 0;
+            justify-content: center;
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        button.icon-btn:hover { background: #e2e8f0; }
+
+        /* Banner */
+        #banner {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            font-weight: 600;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        /* Forms & Code */
+        select, textarea {
+            font-size: 13px;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+        }
+        textarea {
+            width: 100%;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            resize: vertical;
+        }
+        textarea:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+        pre {
+            margin: 0;
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 12px 14px;
+            border-radius: 10px;
+            overflow: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            height: 270px;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* Tables */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            background: #f8fafc;
+        }
+        td, th { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+        .actions-cell { text-align: right; white-space: nowrap; }
+        .actions-cell button { margin-left: 4px; padding: 6px 10px; font-size: 12px; }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #334155;
+        }
+        .badge.ok { background: #dcfce7; color: #166534; }
+        .badge.warn { background: #fef3c7; color: #92400e; }
+        .badge.info { background: #dbeafe; color: #1e40af; }
+
+        /* Modal Popup (.env) */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(2px);
+            padding: 1.5rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+        }
+        .modal-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-hdr h3 { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+        .modal-body { padding: 1.1rem 1.25rem; overflow-y: auto; }
+        .modal-body p.hint { margin: 0 0 0.7rem; font-size: 12.5px; color: var(--muted); }
+        #modalMsg {
+            display: none;
+            margin-top: 0.75rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .modal-ftr {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.9rem 1.25rem;
+            border-top: 1px solid var(--border);
+            background: #f8fafc;
+        }
+
+        .preview-box {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #14532d;
+            font-size: 13px;
+            margin-bottom: 0.95rem;
+        }
+        .preview-box .wa-tag {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: #dcfce7;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 700;
+            color: #166534;
+        }
+        .event-controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .event-box {
+            padding: 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+        .event-box label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .event-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .event-row select, .event-row input[type="file"] {
+            flex: 1;
+            min-width: 180px;
+            font-size: 12.5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            body { padding: 1rem; }
+            .grid, .event-controls { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <h2>🤖 Admin Panel — WhatsApp Ollama Bot</h2>
+            <p>Kontrol model lokal, grup WA, verifikasi pembayaran, dan konfigurasi <code>.env</code></p>
+        </div>
+        <div class="topbar-actions">
+            <button class="icon-btn" type="button" onclick="bukaModalEnv()" title="Konfigurasi Tunggal (.env)" aria-label="Pengaturan .env">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.32.13.66.2 1 .2H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+            <button class="amb" type="button" onclick="restartBot()">🔄 Restart Bot WA</button>
+        </div>
+    </header>
+
+    <div id="banner"></div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="hdr">
+                <h3>1. Auto-Deteksi Ollama &amp; Model</h3>
+                <button class="sec" type="button" onclick="cekOllama()">🔍 Deteksi Ollama</button>
+            </div>
+            <div id="ollamaBox">Memeriksa Ollama...</div>
+            <hr class="divider">
+            <div class="hdr">
+                <h3>2. Koneksi WA &amp; Scan QR</h3>
+                <button class="sec" type="button" onclick="loadState()">🔄 Refresh</button>
+            </div>
+            <div id="qrBox">Memuat status WA...</div>
+        </div>
+
+        <div class="card">
+            <div class="hdr">
+                <h3>3. Auto-Deteksi Grup WA Bot</h3>
+                <button id="btnDetectGrup" class="sec" type="button" onclick="deteksiGrup()">🔍 Deteksi Grup ID</button>
+            </div>
+            <div id="groupsBox" style="max-height:250px;overflow-y:auto;">Memuat daftar grup...</div>
+        </div>
+    </div>
+
+    <div class="card card-full">
+        <div class="hdr">
+            <h3>4. File Event &amp; Tag Grup Otomatis (<code>YYYYMMDD_event#ke</code>)</h3>
+            <small style="color:#64748b;">Folder: <code>./data_pembayaran</code></small>
+        </div>
+        <div id="activeEventPreview" class="preview-box">Memuat preview event aktif...</div>
+        <div class="event-controls">
+            <div class="event-box">
+                <label for="eventFileSelect">Pilih File Event Tersedia</label>
+                <div class="event-row">
+                    <select id="eventFileSelect"></select>
+                    <button type="button" onclick="pilihEventFile()">✔ Aktifkan</button>
+                </div>
+            </div>
+            <div class="event-box">
+                <label for="eventCsvInput">Upload CSV Event Baru (mis. <code>pembayaran_20270103_futsal#2.csv</code>)</label>
+                <div class="event-row">
+                    <input type="file" id="eventCsvInput" accept=".csv,text/csv">
+                    <button class="grn" type="button" onclick="uploadEventCsv()">⬆ Upload &amp; Aktifkan</button>
+                </div>
+            </div>
+        </div>
+        <div class="event-controls" style="margin-top:0.9rem;">
+            <div class="event-box">
+                <label for="operatorWaInput">🧪 Testing — Kirim List Kosong ke Nomor Operator WA</label>
+                <div class="event-row">
+                    <input type="text" id="operatorWaInput" placeholder="08119988105" style="flex:1;min-width:160px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;">
+                    <button type="button" onclick="kirimListKosongOperator()">🧪 Test ke Operator WA</button>
+                </div>
+            </div>
+            <div class="event-box">
+                <label>📨 Kirim ke Grup WA (Perlu Checklist &amp; Approved)</label>
+                <label style="display:flex;align-items:flex-start;gap:7px;margin:0 0 8px;font-weight:500;color:#0f172a;cursor:pointer;line-height:1.35;">
+                    <input type="checkbox" id="chkSendBlankList" onchange="toggleTombolApproved()" style="width:auto;min-width:0;margin-top:2px;">
+                    <span>Kirim list pendaftaran kosong ke grup WA otomatis setelah checklist dan klik tombol approved</span>
+                </label>
+                <button id="btnApproveSendGroup" class="amb" type="button" onclick="kirimListKosongGrupApproved()" disabled>✅ Approved &amp; Kirim ke Grup</button>
+            </div>
+        </div>
+        <details style="margin-top:0.8rem;">
+            <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:#475569;">👀 Lihat preview teks list pendaftaran kosong</summary>
+            <pre id="blankListPreviewBox" style="height:auto;max-height:190px;margin-top:6px;">Memuat preview...</pre>
+        </details>
+    </div>
+
+    <div class="card card-full">
+        <div class="hdr">
+            <h3>5. Kontrol Anggota: /lunas, /hapus (Batal) &amp; /refund (3x24 Jam)</h3>
+            <small style="color:#64748b;">Klik tombol aksi → konfirmasi password admin (<code>.env</code>)</small>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Anggota</th>
+                        <th>Status &amp; Batas Refund</th>
+                        <th style="text-align:right;">Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody id="memberBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="hdr">
+                <h3>6. State List Aktif (<code>state_daftar_grup.json</code>)</h3>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <select id="resetTagSelect" aria-label="Pilih event yang akan direset" style="padding:6px 8px;font-size:12px;max-width:210px;"></select>
+                    <button id="btnResetEvent" class="red" type="button" onclick="resetEventState()">🗑️ Reset Event</button>
+                </div>
+            </div>
+            <pre id="stateBox">{}</pre>
+        </div>
+        <div class="card">
+            <div class="hdr">
+                <h3>7. Status Log &amp; Token AI</h3>
+            </div>
+            <pre id="logBox">...</pre>
+        </div>
+    </div>
+
+    <!-- Modal Pengaturan .env -->
+    <div id="envModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="envModalTitle" onclick="tutupJikaBackdrop(event)">
+        <div class="modal">
+            <div class="modal-hdr">
+                <h3 id="envModalTitle">⚙️ Konfigurasi Tunggal (.env)</h3>
+                <button class="icon-btn" type="button" onclick="tutupModalEnv()" aria-label="Tutup pengaturan">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="hint">Ubah variabel konfigurasi bot di sini. Setelah disimpan, klik <b>🔄 Restart Bot WA</b> agar perubahan diterapkan.</p>
+                <textarea id="envEditor" rows="16" spellcheck="false"></textarea>
+                <div id="modalMsg"></div>
+            </div>
+            <div class="modal-ftr">
+                <button class="sec" type="button" onclick="tutupModalEnv()">Tutup</button>
+                <button class="grn" type="button" onclick="simpanEnv()">💾 Simpan .env</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+let currentModel = 'qwen3:8b';
+let activeResetGroupId = '';
+
+function showMsg(text, err = false) {
+    const b = document.getElementById('banner');
+    b.style.display = 'block';
+    b.style.background = err ? '#fee2e2' : '#dbeafe';
+    b.style.color = err ? '#991b1b' : '#1e40af';
+    b.style.borderColor = err ? '#fecaca' : '#bfdbfe';
+    b.textContent = text;
+}
+
+function showModalMsg(text, err = false) {
+    const m = document.getElementById('modalMsg');
+    m.style.display = 'block';
+    m.style.background = err ? '#fee2e2' : '#dcfce7';
+    m.style.color = err ? '#991b1b' : '#166534';
+    m.textContent = text;
+}
+
+function bukaModalEnv() {
+    document.getElementById('modalMsg').style.display = 'none';
+    document.getElementById('envModal').classList.add('open');
+    document.getElementById('envEditor').focus();
+}
+
+function tutupModalEnv() {
+    document.getElementById('envModal').classList.remove('open');
+}
+
+function tutupJikaBackdrop(event) {
+    if (event.target.id === 'envModal') tutupModalEnv();
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('envModal').classList.contains('open')) {
+        tutupModalEnv();
+    }
+});
+
+async function deteksiGrup() {
+    const btn = document.getElementById('btnDetectGrup');
+    btn.disabled = true;
+    btn.textContent = '⏳ Mendeteksi grup...';
+    try {
+        const r = await fetch('/api/detect-groups', { method: 'POST' });
+        const d = await r.json();
+        showMsg(d.msg, !d.ok);
+        await loadState();
+    } catch (e) {
+        showMsg('❌ Error: ' + e.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 Deteksi Grup ID';
+    }
+}
+
+async function restartBot() {
+    const r = await fetch('/api/restart-bot', { method: 'POST' });
+    const d = await r.json();
+    showMsg(d.msg);
+    setTimeout(loadState, 3000);
+}
+
+async function cekOllama() {
+    const res = await fetch('/api/detect-ollama');
+    const d = await res.json();
+    const box = document.getElementById('ollamaBox');
+    if (!d.online) {
+        box.innerHTML = `<span class="badge warn">🔴 Ollama Offline di <code>${d.baseUrl}</code></span>`;
+        return;
+    }
+    const opts = d.models.map(m => `<option value="${m}" ${m === currentModel ? 'selected' : ''}>${m}</option>`).join('');
+    box.innerHTML = `<div style="margin-bottom:8px;"><span class="badge ok">🟢 Ready di <code>${d.baseUrl}</code></span></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <select id="selModel" style="flex:1;min-width:0;">${opts}</select>
+            <button class="grn" type="button" onclick="simpanModel('${d.host}','${d.port}')">Simpan ke .env</button>
+        </div>`;
+}
+
+async function simpanModel(host, port) {
+    const model = document.getElementById('selModel').value;
+    const r = await fetch('/api/set-env-key', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updates: { OLLAMA_HOST: host, OLLAMA_PORT: port, OLLAMA_MODEL: model } })
+    });
+    const d = await r.json();
+    showMsg(d.msg);
+    loadState();
+}
+
+async function pilihGrup(id) {
+    const r = await fetch('/api/set-env-key', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updates: { TARGET_GROUP_ID: id } })
+    });
+    const d = await r.json();
+    showMsg(d.msg);
+    loadState();
+}
+
+async function pilihEventFile() {
+    const sel = document.getElementById('eventFileSelect');
+    const relPath = sel.value;
+    if (!relPath) {
+        showMsg('⚠️ Pilih file event CSV terlebih dahulu.', true);
+        return;
+    }
+    const r = await fetch('/api/select-event', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ relPath })
+    });
+    const d = await r.json();
+    showMsg(d.msg, !d.ok);
+    if (d.ok) await loadState();
+}
+
+function toggleTombolApproved() {
+    const checked = document.getElementById('chkSendBlankList').checked;
+    document.getElementById('btnApproveSendGroup').disabled = !checked;
+}
+
+async function kirimListKosongOperator() {
+    const operatorPhone = document.getElementById('operatorWaInput').value.trim();
+    if (!operatorPhone) {
+        showMsg('⚠️ Isi nomor WA operator terlebih dahulu (contoh: 08119988105).', true);
+        return;
+    }
+    try {
+        const r = await fetch('/api/send-blank-list', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'operator', operatorPhone })
+        });
+        const d = await r.json();
+        showMsg(d.msg, !d.ok);
+    } catch (e) {
+        showMsg('❌ Gagal mengirim test ke operator WA: ' + e.message, true);
+    }
+}
+
+async function kirimListKosongGrupApproved() {
+    const checked = document.getElementById('chkSendBlankList').checked;
+    if (!checked) {
+        showMsg('⚠️ Centang kotak persetujuan terlebih dahulu.', true);
+        return;
+    }
+    const preview = document.getElementById('blankListPreviewBox').textContent || '';
+    const ok = confirm(`✅ APPROVED: Kirim list pendaftaran kosong berikut ke grup WA aktif (${activeResetGroupId || 'TARGET_GROUP_ID'})?\n\n${preview}`);
+    if (!ok) return;
+    try {
+        const r = await fetch('/api/send-blank-list', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'group', approved: true })
+        });
+        const d = await r.json();
+        showMsg(d.msg, !d.ok);
+    } catch (e) {
+        showMsg('❌ Gagal mengirim list ke grup WA: ' + e.message, true);
+    }
+}
+
+async function uploadEventCsv() {
+    const input = document.getElementById('eventCsvInput');
+    const file = input.files && input.files[0];
+    if (!file) {
+        showMsg('⚠️ Pilih file .csv untuk diupload terlebih dahulu.', true);
+        return;
+    }
+    try {
+        const content = await file.text();
+        const r = await fetch('/api/upload-event', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, content, activate: true, sendToGroup: false, approved: false })
+        });
+        const d = await r.json();
+        showMsg(d.msg, !d.ok);
+        if (d.ok) {
+            input.value = '';
+            await loadState();
+        }
+    } catch (e) {
+        showMsg('❌ Gagal membaca/upload file CSV: ' + e.message, true);
+    }
+}
+
+function renderEventPanel(activeEvent, eventFiles) {
+    const preview = document.getElementById('activeEventPreview');
+    if (activeEvent && activeEvent.valid) {
+        preview.style.background = '#f0fdf4';
+        preview.style.borderColor = '#bbf7d0';
+        preview.style.color = '#14532d';
+        preview.innerHTML = `<div><b>ACTIVE_EVENT:</b> <code>${activeEvent.eventCode}</code> &nbsp;|&nbsp; <b>CSV:</b> <code>${activeEvent.relCsvPath}</code></div>
+            <div class="wa-tag">${activeEvent.header}</div>`;
+    } else {
+        preview.style.background = '#f8fafc';
+        preview.style.borderColor = '#cbd5e1';
+        preview.style.color = '#334155';
+        const csvPath = (activeEvent && activeEvent.relCsvPath) ? activeEvent.relCsvPath : './pembayaran.csv';
+        preview.innerHTML = `<div><b>CSV Aktif (Legacy):</b> <code>${csvPath}</code></div>
+            <small style="color:#64748b;">Upload atau pilih file berformat <code>YYYYMMDD_event#ke.csv</code> untuk membuat header grup otomatis.</small>`;
+    }
+
+    const sel = document.getElementById('eventFileSelect');
+    const files = Array.isArray(eventFiles) ? eventFiles : [];
+    if (!files.length) {
+        sel.innerHTML = '<option value="">(Belum ada file CSV)</option>';
+        sel.disabled = true;
+        return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = files.map(f => {
+        const label = f.valid ? `${f.filename} → ${f.header}` : `${f.filename} (legacy)`;
+        return `<option value="${f.relPath}" ${f.isActive ? 'selected' : ''}>${label}</option>`;
+    }).join('');
+}
+
+async function resetEventState() {
+    const sel = document.getElementById('resetTagSelect');
+    const tag = sel.value;
+    if (!tag || !activeResetGroupId) {
+        showMsg('⚠️ Tidak ada event aktif untuk direset.', true);
+        return;
+    }
+    const label = tag === '__ALL__' ? 'SEMUA EVENT di grup aktif' : `event "${tag}"`;
+    const pwd = prompt(`⚠️ Konfirmasi RESET ${label}.\nData peserta lama akan dihapus agar pendaftaran baru bisa dimulai.\n\nMasukkan Password Admin (.env):`);
+    if (!pwd) return;
+    const btn = document.getElementById('btnResetEvent');
+    btn.disabled = true;
+    try {
+        const r = await fetch('/api/reset-state', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tag, groupId: activeResetGroupId, password: pwd })
+        });
+        const d = await r.json();
+        showMsg(d.msg, !d.ok);
+        if (d.ok) await loadState();
+    } catch (e) {
+        showMsg('❌ Error: ' + e.message, true);
+    } finally {
+        btn.disabled = !document.getElementById('resetTagSelect').value;
+    }
+}
+
+function updateResetDropdown(stateJson, activeGroupId) {
+    const sel = document.getElementById('resetTagSelect');
+    const btn = document.getElementById('btnResetEvent');
+    const prev = sel.value;
+    let parsed = {};
+    try { parsed = JSON.parse(stateJson || '{}'); } catch {}
+
+    const gid = (activeGroupId && parsed[activeGroupId]) ? activeGroupId : (Object.keys(parsed)[0] || activeGroupId || '');
+    activeResetGroupId = gid;
+    const groupState = (gid && parsed[gid] && typeof parsed[gid] === 'object') ? parsed[gid] : {};
+    const keys = Object.keys(groupState);
+
+    if (!keys.length) {
+        sel.innerHTML = '<option value="">(Tidak ada event aktif)</option>';
+        sel.disabled = true;
+        btn.disabled = true;
+        return;
+    }
+
+    const opts = keys.map(k => {
+        const count = Array.isArray(groupState[k]?.entries) ? groupState[k].entries.length : 0;
+        const safeVal = k.replace(/"/g, '&quot;');
+        return `<option value="${safeVal}">${k} (${count} peserta)</option>`;
+    });
+    opts.push('<option value="__ALL__">⚠️ Reset Semua Event</option>');
+    sel.innerHTML = opts.join('');
+    sel.disabled = false;
+    btn.disabled = false;
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+async function aksiAdmin(action, nama) {
+    const pwd = prompt(`⚠️ Konfirmasi perintah /${action.toUpperCase()} untuk "${nama}".\nMasukkan Password Admin (.env):`);
+    if (!pwd) return;
+    const r = await fetch('/api/action', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, nama, password: pwd })
+    });
+    const d = await r.json();
+    showMsg(d.msg, !d.ok);
+    setTimeout(loadState, 2500);
+}
+
+async function simpanEnv() {
+    const envData = document.getElementById('envEditor').value;
+    const r = await fetch('/api/save-env', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ envData })
+    });
+    const d = await r.json();
+    showModalMsg(d.msg, !d.ok);
+    showMsg(d.msg, !d.ok);
+    if (d.ok) setTimeout(tutupModalEnv, 900);
+}
+
+async function loadState() {
+    const res = await fetch('/api/state');
+    const s = await res.json();
+    currentModel = s.activeModel;
+    document.getElementById('envEditor').value = s.envContent;
+    renderEventPanel(s.activeEvent, s.eventFiles);
+    document.getElementById('blankListPreviewBox').textContent = s.activeBlankListPreview || '';
+    const opInput = document.getElementById('operatorWaInput');
+    if (opInput && !opInput.value && s.operatorPhone) opInput.value = s.operatorPhone;
+    document.getElementById('stateBox').textContent = s.stateJson;
+    updateResetDropdown(s.stateJson, s.activeGroupId);
+    document.getElementById('logBox').textContent = s.logs;
+
+    document.getElementById('qrBox').innerHTML = s.connected
+        ? '<span class="badge ok">✅ WhatsApp Terhubung</span>'
+        : `<p style="color:#d97706;font-size:12.5px;margin:0 0 8px;">📱 Scan QR via WhatsApp → Linked Devices:</p><img src="${s.qrDataUrl}" width="180" alt="QR Code WhatsApp" style="border:1px solid #e2e8f0;border-radius:8px;padding:4px;" />`;
+
+    document.getElementById('groupsBox').innerHTML = s.groups.length === 0
+        ? '<small style="color:#64748b;">Belum ada grup terdeteksi. Jalankan bot-group.js dulu atau klik Deteksi Grup ID.</small>'
+        : '<table><thead><tr><th>Nama Grup</th><th>Role</th><th style="text-align:right;">Status</th></tr></thead><tbody>' + s.groups.map(g => `<tr>
+            <td><b>${g.subject}</b><br><code>${g.id}</code></td>
+            <td>${g.isAdmin ? '<span class="badge ok">Admin ✅</span>' : '<span class="badge warn">Non-Admin ⚠️</span>'}</td>
+            <td style="text-align:right;">${g.id === s.activeGroupId ? '<span class="badge info">✔ Aktif</span>' : `<button type="button" onclick="pilihGrup('${g.id}')">Pilih</button>`}</td>
+          </tr>`).join('') + '</tbody></table>';
+
+    const now = Math.floor(Date.now() / 1000);
+    document.getElementById('memberBody').innerHTML = s.members.map(m => {
+        let badge = `<span class="badge">${m.status}</span>`;
+        if (m.status === 'LUNAS') badge = `<span class="badge ok">✅ LUNAS (${m.noInv})</span>`;
+        if (m.status === 'BATAL_PENDING_REFUND') {
+            const sisa = Math.max(0, s.batasJam - ((now - Number(m.waktuBatal || now)) / 3600)).toFixed(1);
+            badge = `<span class="badge warn">⏳ BATAL (Sisa Refund: ${sisa} jam)</span>`;
+        }
+        if (m.status === 'REFUNDED') badge = '<span class="badge info">💸 REFUNDED</span>';
+        return `<tr>
+            <td><b>${m.nama}</b> <span style="color:#64748b;font-size:12px;">(${m.noAnggota} • ${m.kelas})</span><br><code>${m.noWa}</code></td>
+            <td>${badge}</td>
+            <td class="actions-cell">
+                <button class="grn" type="button" onclick="aksiAdmin('lunas','${m.nama}')">/lunas</button>
+                <button class="red" type="button" onclick="aksiAdmin('hapus','${m.nama}')">/hapus</button>
+                <button class="amb" type="button" onclick="aksiAdmin('refund','${m.nama}')">/refund</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+loadState().then(cekOllama);
+</script>
+</body>
+</html>

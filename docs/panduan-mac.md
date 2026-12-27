@@ -1,0 +1,186 @@
+---
+title: "Panduan Instalasi & Konfigurasi macOS"
+description: "Panduan langkah demi langkah bagi pengguna Mac untuk menjalankan WhatsApp Ollama Bot menggunakan Baileys WebSocket, Ollama lokal (qwen3:8b), dan OrbStack."
+navLabel: "Instalasi macOS"
+navIcon: "🍎"
+draft: false
+---
+
+# Panduan Instalasi & Konfigurasi — macOS (End User)
+
+Aplikasi ini menghubungkan **WhatsApp** ke **server Ollama lokal** di Mac menggunakan **Baileys WebSocket** (tanpa Chrome/Chromium/Puppeteer), dilengkapi **Web Dashboard** untuk konfigurasi, manajemen grup, file event CSV, dan verifikasi pembayaran.
+
+```text
+[Browser / Admin] --http://localhost:3000--> [Container: wa-group-bot (OrbStack)]
+                                                   |                  ^
+                             Baileys WebSocket     |                  | http://host.docker.internal:11434
+                                                   v                  v
+                                            [WhatsApp Group]   [Ollama Lokal di Mac (qwen3:8b)]
+```
+
+---
+
+## Ringkasan Prasyarat (To-Do Cepat)
+
+- [ ] **Git** terinstal (melalui Homebrew)
+- [ ] **Ollama** aktif di lokal dengan model **`qwen3:8b`** (atau sesuai spesifikasi Mac)
+- [ ] **OrbStack** terinstal sebagai Docker engine di Mac
+- [ ] Repo di-clone, salin `.env.sample` → `.env`, & jalankan `docker compose up -d --build`
+- [ ] Web Dashboard dibuka di `http://localhost:3000/`
+
+---
+
+## Tahap 1 — Preparing (Prasyarat di MacBook)
+
+### 1. Instal Git melalui Homebrew
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+brew install git
+git --version
+```
+
+### 2. Instal Ollama & Unduh Model Lokal (`qwen3:8b`)
+
+Unduh Ollama untuk macOS dari [ollama.com/download/mac](https://ollama.com/download/mac) **atau** jalankan melalui Terminal:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+ollama
+```
+
+> **Tip:** Contoh ini menggunakan **`qwen3:8b`** pada **MacBook Air M4 (16 GB RAM)**. Referensi:
+> - [Run Local AI on Mac — Refurb.me](https://www.refurb.me/blog/run-local-ai-on-mac)
+> - [Apple M4 16GB LLM Benchmark — LlamaPerf](https://llamaperf.com/gpu/m4-16gb)
+> - [Daftar Model — Ollama Library](https://ollama.com/library)
+
+```bash
+ollama run qwen3:8b
+```
+
+Verifikasi model tersedia:
+
+```bash
+ollama list
+```
+
+```text
+NAME        ID              SIZE      MODIFIED
+qwen3:8b    500a1f067a9f    5.2 GB    5 days ago
+```
+
+Testing generate text melalui API lokal Ollama:
+
+```bash
+curl http://localhost:11434/api/generate -d '{
+  "model": "qwen3:8b",
+  "prompt": "Jelaskan cara kerja Ollama secara singkat",
+  "stream": false
+}'
+```
+
+Cek status GPU/RAM:
+
+```bash
+ollama ps
+```
+
+```text
+NAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
+qwen3:8b    500a1f067a9f    5.6 GB    100% GPU     4096       llamacpp    4 minutes from now
+```
+
+### 3. Instal OrbStack (Docker Engine untuk macOS)
+
+```bash
+brew install orbstack
+```
+
+Buka aplikasi **OrbStack** sekali hingga engine berstatus aktif.
+
+---
+
+## Tahap 2 — Instalasi Aplikasi
+
+```bash
+cd ~
+git clone https://github.com/afrahman23/whatsapp-ollama-bot
+cd whatsapp-ollama-bot
+cp .env.sample .env
+docker compose up -d --build
+```
+
+> **Penting:** Salin/rename `.env.sample` menjadi `.env` **sebelum** menjalankan `docker compose up -d --build` agar bind-mount `./.env:/app/.env` tidak dibuat sebagai folder kosong. Disarankan memakai `cp` (bukan `mv`) agar template `.env.sample` tetap utuh saat `git pull`. Sesuaikan nilainya langsung di `.env` atau lewat ikon **⚙️** di Dashboard.
+
+Pantau log startup (opsional):
+
+```bash
+docker compose logs -f
+```
+
+Buka Web Dashboard di browser: **`http://localhost:3000/`**.
+
+---
+
+## Tahap 3 — Panduan Web Dashboard
+
+### Panel 1 & 2 — Ollama, Model Lokal, Koneksi WA & Header
+
+Klik ikon **⚙️** di kanan atas untuk membuka pop-up **Konfigurasi Tunggal (`.env`)**, lalu klik **🔄 Restart Bot WA** setiap kali selesai mengubah `.env`.
+
+![Header, Panel 1 Auto-Deteksi Ollama, dan Panel 2 Koneksi WhatsApp](./assets/dash1-2.png)
+
+### Panel 3 — Auto-Deteksi Grup WA Bot
+
+Klik **🔍 Deteksi Grup ID**, pastikan role bot pada grup target adalah **Admin ✅**, lalu klik **Pilih** hingga berstatus **✔ Aktif**.
+
+![Panel 3 Auto-Deteksi Grup WA Bot](./assets/dash3.png)
+
+### Panel 4a — File Event & Tag Grup Otomatis (`YYYYMMDD_event#ke`)
+
+Gunakan penamaan file `pembayaran_YYYYMMDD_event#ke.csv` (contoh: `pembayaran_20261227_futsal#1.csv` → `Event '#futsal 1, tanggal 27 Desember 2026'`). Pilih file tersedia di `./data_pembayaran/` atau unggah CSV baru.
+
+![Panel 4a File Event dan Tag Grup Otomatis](./assets/dash4a.png)
+
+### Panel 4b — Testing Operator WA, Checklist Approved & Preview List Kosong
+
+Uji format pesan terlebih dahulu ke **Nomor Operator WA** (`🧪 Test ke Operator WA`). Jika sudah sesuai, centang persetujuan lalu klik **✅ Approved & Kirim ke Grup**.
+
+![Panel 4b Testing Operator WA, Approved Grup, dan Preview List Kosong](./assets/dash4b.png)
+
+### Panel 5 — Kontrol Anggota (`/lunas`, `/hapus`, `/refund`)
+
+Kelola status pembayaran anggota dengan konfirmasi password admin (`.env`). Tombol `/lunas` menerbitkan invoice & memasukkan nama ke daftar resmi, `/hapus` membatalkan dengan batas refund 3×24 jam, dan `/refund` menandai pengembalian dana selesai.
+
+![Panel 5 Kontrol Anggota](./assets/dash5.png)
+
+### Contoh Hasil Chat WhatsApp (`qwen3:8b`)
+
+![Contoh hasil chat WhatsApp dengan bot Ollama qwen3:8b](./assets/wa-chat.jpg)
+
+---
+
+## Referensi Variabel `.env` Utama
+
+| Variabel | Contoh Nilai | Keterangan |
+| :--- | :--- | :--- |
+| `OLLAMA_HOST` | `localhost` *(otomatis `host.docker.internal` di Docker)* | Host server Ollama lokal |
+| `OLLAMA_PORT` | `11434` | Port API Ollama lokal |
+| `OLLAMA_MODEL` | `qwen3:8b` | Nama model LLM aktif |
+| `TARGET_GROUP_ID` | `120363432531973140@g.us` | ID grup WA yang dipantau bot |
+| `ACTIVE_EVENT` | `20261227_futsal#1` | Kode event aktif (`YYYYMMDD_event#ke`) |
+| `CSV_FILE` | `./data_pembayaran/pembayaran_20261227_futsal#1.csv` | Lokasi file CSV pembayaran aktif |
+| `AUTHORIZED_ADMINS` | `08119988105` | Nomor WA admin untuk perintah `/lunas` |
+| `OPERATOR_WA` | `08119988105` | Nomor tujuan testing kirim list kosong |
+| `REFUND_DEADLINE_HOURS` | `72` | Batas waktu refund (3×24 jam) |
+| `DASHBOARD_PASSWORD` | `ganti-password-anda` | Password konfirmasi aksi admin & reset event |
+
+---
+
+## Menghentikan & Merawat Layanan
+
+```bash
+docker compose ps
+docker compose down
+ollama stop qwen3:8b
+```

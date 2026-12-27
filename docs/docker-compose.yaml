@@ -1,0 +1,11 @@
+services:
+  wa-bot-docs:
+    image: nginx:alpine
+    container_name: wa-bot-docs
+    restart: unless-stopped
+    ports:
+      # Ubah angka kiri jika port 8080 sudah terpakai (mis. "80:80")
+      - "8080:80"
+    volumes:
+      - ./:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro

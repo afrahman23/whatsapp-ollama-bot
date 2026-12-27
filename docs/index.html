@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Ollama Bot — Dokumentasi macOS</title>
+  <meta name="description" content="Panduan instalasi, konfigurasi, dan penggunaan Web Dashboard WhatsApp Ollama Bot di macOS dengan gaya CelestialDocs." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --bg-code: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --info-bg: #eff6ff;
+      --info-text: #1e40af;
+      --info-border: #bfdbfe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --header-h: 60px;
+      --sidebar-w: 270px;
+      --toc-w: 225px;
+      --content-max: 780px;
+      --page-max: 1440px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #09090b;
+      --bg-subtle: #111115;
+      --bg-muted: #18181b;
+      --bg-code: #121216;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-soft: #71717a;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-border: rgba(129, 140, 248, 0.35);
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-text: #6ee7b7;
+      --ok-border: rgba(16, 185, 129, 0.3);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.3);
+      --info-bg: rgba(59, 130, 246, 0.12);
+      --info-text: #93c5fd;
+      --info-border: rgba(59, 130, 246, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    html.wide {
+      --content-max: 1020px;
+      --page-max: 1680px;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 24px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Top Header (CelestialDocs style) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: var(--page-max);
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      font-size: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .nav-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { background: var(--bg-muted); color: var(--text); text-decoration: none; }
+    .nav-tab.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .search-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-soft);
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 195px;
+      justify-content: space-between;
+    }
+    .search-trigger:hover { border-color: var(--border-strong); color: var(--text-muted); }
+    .kbd {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-soft);
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .icon-btn:hover { background: var(--bg-muted); color: var(--text); }
+    .mobile-menu-btn { display: none; }
+
+    /* Shell */
+    .shell {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--toc-w);
+      gap: 1.5rem;
+      padding: 0 1.25rem;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      padding: 1.5rem 0.75rem 2rem 0;
+      border-right: 1px solid var(--border);
+    }
+    .sidebar-group { margin-bottom: 1.35rem; }
+    .sidebar-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      padding: 0 0.65rem;
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0.65rem;
+      border-radius: 7px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: background 0.12s, color 0.12s;
+    }
+    .sidebar-link:hover { background: var(--bg-muted); color: var(--text); text-decoration: none; }
+    .sidebar-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    /* Main Content */
+    .content {
+      min-width: 0;
+      max-width: var(--content-max);
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 0.5rem 4rem;
+    }
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      margin-bottom: 1.25rem;
+    }
+    .breadcrumbs span.curr { color: var(--text); font-weight: 600; }
+
+    .hero {
+      padding: 1.5rem 1.6rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at top right, var(--accent-soft), transparent 55%),
+        var(--bg-subtle);
+      margin-bottom: 2rem;
+    }
+    .hero h1 {
+      margin: 0 0 0.55rem;
+      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0 0 1.1rem;
+      color: var(--text-muted);
+      font-size: 15.5px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+
+    section { margin-bottom: 3rem; }
+    h2 {
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      margin: 2.2rem 0 0.85rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.6rem 0 0.6rem;
+      color: var(--text);
+    }
+    p { margin: 0 0 0.9rem; color: var(--text-muted); }
+    ul, ol { margin: 0 0 1rem; padding-left: 1.35rem; color: var(--text-muted); }
+    li { margin-bottom: 0.35rem; }
+    p code, li code, td code {
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 0.95rem 1.1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 1.1rem 0 1.25rem;
+      font-size: 14px;
+    }
+    .callout-title {
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .callout.info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+    .callout.tip { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .callout.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .callout p, .callout ul { margin: 0; color: inherit; }
+    .callout ul { margin-top: 0.35rem; }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      margin: 0.85rem 0 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+    .code-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      color: var(--text-soft);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .copy-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    pre {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    /* Checklist cards */
+    .todo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .todo-card {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+    .todo-card input { margin-top: 4px; accent-color: var(--accent); cursor: pointer; }
+    .todo-card strong { display: block; font-size: 13.5px; color: var(--text); }
+    .todo-card span { font-size: 12.5px; color: var(--text-soft); }
+
+    /* Step cards */
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    /* Architecture card */
+    .arch-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1.15rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      margin: 1rem 0 1.25rem;
+    }
+    .arch-node {
+      flex: 1;
+      min-width: 150px;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .arch-node strong { display: block; font-size: 13px; color: var(--text); }
+    .arch-node span { font-size: 11.5px; color: var(--text-soft); }
+    .arch-arrow { font-size: 18px; color: var(--accent); font-weight: 700; }
+
+    /* Figures & Screenshots */
+    figure.shot {
+      margin: 1.1rem 0 1.6rem;
+      padding: 0.65rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+    figure.shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      background: #fff;
+    }
+    figure.shot.portrait img {
+      max-width: 390px;
+      margin: 0 auto;
+    }
+    figure.shot figcaption {
+      padding: 0.6rem 0.4rem 0.2rem;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      text-align: center;
+    }
+    figure.shot figcaption b { color: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.35rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      background: var(--bg-subtle);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Footer nav */
+    .doc-footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    /* Right TOC */
+    .toc {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      padding: 1.5rem 0 2rem 0.5rem;
+    }
+    .toc-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+    .toc a {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      padding: 4px 0 4px 10px;
+      border-left: 2px solid var(--border);
+      text-decoration: none;
+      line-height: 1.4;
+    }
+    .toc a:hover { color: var(--text); }
+    .toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+    .toc a.sub { padding-left: 20px; font-size: 12px; }
+
+    /* Search Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(9, 9, 11, 0.55);
+      backdrop-filter: blur(4px);
+      padding: 10vh 1rem 1rem;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .search-modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .search-modal input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 0.95rem 1.1rem;
+      font-size: 15px;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+    .search-results { max-height: 360px; overflow-y: auto; padding: 0.5rem; }
+    .search-item {
+      display: block;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .search-item:hover { background: var(--accent-soft); text-decoration: none; }
+    .search-item strong { display: block; font-size: 13.5px; }
+    .search-item span { font-size: 12px; color: var(--text-soft); }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(9, 9, 11, 0.86);
+      padding: 1.5rem;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      background: #fff;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .shell { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+      .toc { display: none; }
+    }
+    @media (max-width: 860px) {
+      .nav-tabs, .search-trigger { display: none; }
+      .mobile-menu-btn { display: inline-grid; }
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        inset: var(--header-h) auto 0 0;
+        width: 280px;
+        background: var(--bg);
+        z-index: 60;
+        padding: 1.25rem;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { display: block; }
+      .arch-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:0.65rem;">
+        <button class="icon-btn mobile-menu-btn" type="button" onclick="toggleSidebar()" aria-label="Menu navigasi">☰</button>
+        <a class="brand" href="#overview">
+          <span class="brand-logo">🤖</span>
+          <span>WA Ollama Bot Docs</span>
+          <span class="brand-badge">macOS</span>
+        </a>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Tab dokumentasi">
+        <a class="nav-tab active" href="#overview">Panduan</a>
+        <a class="nav-tab" href="#dashboard">Dashboard</a>
+        <a class="nav-tab" href="#env-ref">Referensi .env</a>
+        <a class="nav-tab" href="#maintenance">Perawatan</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="search-trigger" type="button" onclick="openSearch()" aria-label="Cari dokumentasi">
+          <span>🔍 Cari panduan…</span>
+          <span class="kbd">⌘K</span>
+        </button>
+        <button class="icon-btn" type="button" onclick="toggleWidth()" title="Ubah lebar tampilan" aria-label="Ubah lebar tampilan">↔</button>
+        <button class="icon-btn" type="button" onclick="toggleTheme()" id="themeBtn" title="Ganti tema terang/gelap" aria-label="Ganti tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi samping">
+      <div class="sidebar-group">
+        <div class="sidebar-title">📚 Overview</div>
+        <a class="sidebar-link active" href="#overview">Pengantar &amp; Arsitektur</a>
+        <a class="sidebar-link" href="#checklist">To-Do Cepat End User</a>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-title">🚀 Preparing (macOS)</div>
+        <a class="sidebar-link" href="#prep-git">1. Git via Homebrew</a>
+        <a class="sidebar-link" href="#prep-ollama">2. Ollama &amp; qwen3:8b</a>
+        <a class="sidebar-link" href="#prep-orbstack">3. OrbStack Engine</a>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-title">🐳 Instalasi</div>
+        <a class="sidebar-link" href="#install">Clone &amp; Docker Compose</a>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-title">🖥️ Web Dashboard</div>
+        <a class="sidebar-link" href="#dashboard">Ringkasan Panel</a>
+        <a class="sidebar-link" href="#panel-1-2">Panel 1–2: Ollama &amp; WA</a>
+        <a class="sidebar-link" href="#panel-3">Panel 3: Grup WA Bot</a>
+        <a class="sidebar-link" href="#panel-4">Panel 4: Event &amp; Approved</a>
+        <a class="sidebar-link" href="#panel-5">Panel 5: Kontrol Anggota</a>
+        <a class="sidebar-link" href="#wa-preview">Contoh Hasil Chat WA</a>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-title">⚙️ Referensi</div>
+        <a class="sidebar-link" href="#env-ref">Variabel .env</a>
+        <a class="sidebar-link" href="#maintenance">Stop &amp; Reset Layanan</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="breadcrumbs">
+        <span>Docs</span><span>›</span><span>macOS End User</span><span>›</span><span class="curr">Instalasi &amp; Dashboard</span>
+      </div>
+
+      <section id="overview">
+        <div class="hero">
+          <h1>Panduan Instalasi &amp; Dashboard — macOS</h1>
+          <p>Menjalankan <strong>WhatsApp Ollama Bot</strong> menggunakan <strong>Baileys WebSocket</strong> (tanpa Chrome/Puppeteer) yang terhubung ke server <strong>Ollama lokal (<code>qwen3:8b</code>)</strong> dalam satu container <strong>OrbStack</strong>.</p>
+          <div class="hero-meta">
+            <span class="pill">🍎 macOS / Apple Silicon</span>
+            <span class="pill">🧠 Ollama qwen3:8b</span>
+            <span class="pill">🐳 OrbStack</span>
+            <span class="pill">⚡ Baileys WebSocket</span>
+            <span class="pill">🖥️ Dashboard :3000</span>
+          </div>
+        </div>
+
+        <div class="arch-diagram" aria-label="Diagram arsitektur sistem">
+          <div class="arch-node">
+            <strong>🖥️ Browser Admin</strong>
+            <span>http://localhost:3000</span>
+          </div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node">
+            <strong>🐳 wa-group-bot</strong>
+            <span>OrbStack · Node.js + Baileys</span>
+          </div>
+          <span class="arch-arrow">⇄</span>
+          <div class="arch-node">
+            <strong>🧠 Ollama Lokal</strong>
+            <span>host.docker.internal:11434</span>
+          </div>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">ℹ️ Gaya Template CelestialDocs</div>
+          <p>Halaman ini mengadaptasi tata letak tiga kolom ala <a href="https://celestialdocs.hyperoot.dev/" target="_blank" rel="noopener">CelestialDocs</a> (<a href="https://github.com/HYP3R00T/CelestialDocs" target="_blank" rel="noopener">GitHub</a>): navigasi samping, pencarian cepat <code>⌘K</code>, mode gelap/terang, tombol lebar layar, dan <em>scroll-spy</em> daftar isi. Sumber Markdown tersedia di <a href="./panduan-mac.md"><code>docs/panduan-mac.md</code></a>.</p>
+        </div>
+      </section>
+
+      <section id="checklist">
+        <h2>To-Do Ringkas End User</h2>
+        <p>Centang setiap tahap saat menyiapkan perangkat Mac Anda (status tersimpan di browser):</p>
+        <div class="todo-grid">
+          <label class="todo-card"><input type="checkbox" data-todo="git" /><div><strong>1. Git Terinstal</strong><span>Pasang lewat Homebrew</span></div></label>
+          <label class="todo-card"><input type="checkbox" data-todo="ollama" /><div><strong>2. Ollama + qwen3:8b</strong><span>Aktif di port 11434</span></div></label>
+          <label class="todo-card"><input type="checkbox" data-todo="orbstack" /><div><strong>3. OrbStack Aktif</strong><span>Docker engine macOS</span></div></label>
+          <label class="todo-card"><input type="checkbox" data-todo="compose" /><div><strong>4. Docker Compose Up</strong><span>Buka localhost:3000</span></div></label>
+          <label class="todo-card"><input type="checkbox" data-todo="qr" /><div><strong>5. Scan QR &amp; Grup</strong><span>Status Admin ✅</span></div></label>
+          <label class="todo-card"><input type="checkbox" data-todo="event" /><div><strong>6. Test &amp; Approved</strong><span>Uji ke WA Operator dulu</span></div></label>
+        </div>
+      </section>
+
+      <section id="prep-git">
+        <h2>Tahap 1 — Preparing (Prasyarat di MacBook)</h2>
+
+        <h3><span class="step-badge">1</span>Instal Git melalui Homebrew</h3>
+        <p>Buka <strong>Terminal</strong>, pasang Homebrew (lewati jika sudah tersedia):</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre>
+        </div>
+        <p>Pasang dan verifikasi Git:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>brew install git
+git --version</code></pre>
+        </div>
+      </section>
+
+      <section id="prep-ollama">
+        <h3><span class="step-badge">2</span>Instal Ollama &amp; Unduh Model Lokal (<code>qwen3:8b</code>)</h3>
+        <p>Unduh aplikasi macOS di <a href="https://ollama.com/download/mac" target="_blank" rel="noopener">ollama.com/download/mac</a> atau instal lewat Terminal:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>curl -fsSL https://ollama.com/install.sh | sh
+ollama</code></pre>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">💡 Tip Pemilihan Model</div>
+          <p>Pilih model LLM sesuai spesifikasi Mac Anda. Panduan ini memakai <strong><code>qwen3:8b</code></strong> pada <strong>MacBook Air M4 (16 GB RAM)</strong>. Referensi:
+            <a href="https://www.refurb.me/blog/run-local-ai-on-mac" target="_blank" rel="noopener">Refurb.me</a> ·
+            <a href="https://llamaperf.com/gpu/m4-16gb" target="_blank" rel="noopener">LlamaPerf M4 16GB</a> ·
+            <a href="https://ollama.com/library" target="_blank" rel="noopener">Ollama Library</a>.
+          </p>
+        </div>
+
+        <p>Unduh &amp; jalankan model (tunggu hingga ±5,2 GB selesai, tekan <code>Ctrl + D</code> untuk keluar dari prompt interaktif):</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>ollama run qwen3:8b</code></pre>
+        </div>
+
+        <p>Verifikasi daftar model:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>ollama list
+# NAME        ID              SIZE      MODIFIED
+# qwen3:8b    500a1f067a9f    5.2 GB    5 days ago</code></pre>
+        </div>
+
+        <p>Testing generate text melalui API lokal Ollama:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>curl http://localhost:11434/api/generate -d '{
+  "model": "qwen3:8b",
+  "prompt": "Jelaskan cara kerja Ollama secara singkat",
+  "stream": false
+}'</code></pre>
+        </div>
+
+        <p>Pastikan model berjalan di GPU dengan <code>ollama ps</code>:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>ollama ps
+# NAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
+# qwen3:8b    500a1f067a9f    5.6 GB    100% GPU     4096       llamacpp    4 minutes from now</code></pre>
+        </div>
+      </section>
+
+      <section id="prep-orbstack">
+        <h3><span class="step-badge">3</span>Instal OrbStack (Docker Engine untuk macOS)</h3>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>brew install orbstack</code></pre>
+        </div>
+        <p>Buka aplikasi <strong>OrbStack</strong> sekali dari <em>Applications</em> atau <em>Spotlight</em> hingga status engine aktif.</p>
+      </section>
+
+      <section id="install">
+        <h2>Tahap 2 — Instalasi Aplikasi</h2>
+        <p>Ollama lokal Anda sekarang menjadi backend inferensi untuk bot WhatsApp Node.js di dalam OrbStack:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>cd ~
+git clone https://github.com/afrahman23/whatsapp-ollama-bot
+cd whatsapp-ollama-bot
+cp .env.sample .env
+docker compose up -d --build</code></pre>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">ℹ️ Setup File <code>.env</code> dari <code>.env.sample</code></div>
+          <p>Salin/rename <code>.env.sample</code> menjadi <code>.env</code> <strong>sebelum</strong> menjalankan <code>docker compose up -d --build</code> agar bind-mount <code>./.env:/app/.env</code> tidak dibuat sebagai folder kosong. Disarankan memakai <code>cp</code> (bukan <code>mv</code>) agar file <code>.env.sample</code> tetap utuh saat <code>git pull</code>. Nilai konfigurasi dapat diubah langsung di <code>.env</code> atau melalui ikon <strong>⚙️</strong> di Dashboard.</p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ Catatan Tujuan Clone</div>
+          <p>Gunakan <code>cd ~ &amp;&amp; git clone https://github.com/afrahman23/whatsapp-ollama-bot</code> (bukan <code>git clone ... ~/</code> langsung) karena Git menolak folder home yang tidak kosong.</p>
+        </div>
+
+        <p>Pantau log bila diperlukan lalu buka Web Dashboard di <strong><a href="http://localhost:3000/" target="_blank" rel="noopener">http://localhost:3000/</a></strong>:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>docker compose logs -f</code></pre>
+        </div>
+      </section>
+
+      <section id="dashboard">
+        <h2>Tahap 3 — Panduan Web Dashboard</h2>
+        <p>Klik gambar mana pun untuk memperbesar (<em>lightbox</em>). Ikuti urutan panel dari atas ke bawah:</p>
+
+        <h3 id="panel-1-2">Header, Panel 1 (Ollama &amp; Model) &amp; Panel 2 (Koneksi WA)</h3>
+        <ul>
+          <li>Klik ikon <strong>⚙️</strong> di kanan atas untuk membuka pop-up editor <strong><code>.env</code></strong>.</li>
+          <li>Pada <strong>Panel 1</strong>, klik <strong>🔍 Deteksi Ollama</strong>, pastikan status <code>Ready di http://host.docker.internal:11434</code>, pilih <code>qwen3:8b</code>, lalu klik <strong>Simpan ke .env</strong>.</li>
+          <li>Pada <strong>Panel 2</strong>, klik <strong>🔄 Refresh</strong> dan scan QR code dari <em>WhatsApp → Linked Devices</em> hingga status <strong>✅ WhatsApp Terhubung</strong>.</li>
+          <li>Klik <strong>🔄 Restart Bot WA</strong> setiap kali selesai mengubah konfigurasi <code>.env</code>.</li>
+        </ul>
+        <figure class="shot">
+          <img src="./assets/dash1-2.png" alt="Header dashboard, Panel 1 Auto-Deteksi Ollama, dan Panel 2 Koneksi WhatsApp" onclick="openLightbox(this.src)" />
+          <figcaption><b>Gambar 1.</b> Header kontrol (<code>⚙️</code> &amp; <code>🔄 Restart Bot WA</code>), deteksi Ollama lokal di Docker, dan status koneksi WA.</figcaption>
+        </figure>
+
+        <h3 id="panel-3">Panel 3 — Auto-Deteksi Grup WA Bot</h3>
+        <p>Klik <strong>🔍 Deteksi Grup ID</strong> untuk memuat daftar grup yang diikuti bot. Pastikan role pada grup target adalah <strong>Admin ✅</strong>, lalu klik <strong>Pilih</strong> hingga berubah menjadi <strong>✔ Aktif</strong>.</p>
+        <figure class="shot">
+          <img src="./assets/dash3.png" alt="Panel 3 Auto-Deteksi Grup WA Bot" onclick="openLightbox(this.src)" />
+          <figcaption><b>Gambar 2.</b> Panel 3 mendeteksi <code>Grup A</code> (<code>120363432531973140@g.us</code>) dengan status Admin aktif.</figcaption>
+        </figure>
+
+        <h3 id="panel-4">Panel 4 — File Event, Tag Grup Otomatis, Testing &amp; Approved</h3>
+        <p>Gunakan nama file CSV berformat <code>pembayaran_YYYYMMDD_event#ke.csv</code> atau <code>YYYYMMDD_event#ke.csv</code> (tersimpan di <code>./data_pembayaran</code>). Contoh: <code>pembayaran_20261227_futsal#1.csv</code> otomatis diterjemahkan menjadi <code>Event '#futsal 1, tanggal 27 Desember 2026'</code>.</p>
+        <figure class="shot">
+          <img src="./assets/dash4a.png" alt="Panel 4a File Event dan Tag Grup Otomatis" onclick="openLightbox(this.src)" />
+          <figcaption><b>Gambar 3.</b> Preview otomatis tag event aktif, pilihan file di <code>./data_pembayaran</code>, dan upload CSV baru.</figcaption>
+        </figure>
+
+        <p>Sebelum mengirim ke grup WA, uji format pesan ke <strong>Nomor Operator WA</strong> terlebih dahulu. Jika sudah rapi, centang persetujuan lalu klik <strong>✅ Approved &amp; Kirim ke Grup</strong>.</p>
+        <figure class="shot">
+          <img src="./assets/dash4b.png" alt="Panel 4b Testing Operator WA, Approved Grup, dan Preview List Kosong" onclick="openLightbox(this.src)" />
+          <figcaption><b>Gambar 4.</b> Fitur testing ke DM operator, checklist &amp; tombol <em>Approved</em> ke grup, serta preview list kosong <code>1.–8.</code>.</figcaption>
+        </figure>
+
+        <h3 id="panel-5">Panel 5 — Kontrol Anggota (<code>/lunas</code>, <code>/hapus</code>, <code>/refund</code>)</h3>
+        <p>Setiap tombol tindakan meminta konfirmasi <strong>Password Admin (<code>.env</code>)</strong>:</p>
+        <ul>
+          <li><strong><code>/lunas</code></strong>: menandai lunas, menerbitkan invoice, mengirim kwitansi, dan memasukkan nama ke daftar resmi event.</li>
+          <li><strong><code>/hapus</code></strong>: menandai <code>BATAL_PENDING_REFUND</code>, menghapus nama dari list, dan mengirim pembaruan ke grup.</li>
+          <li><strong><code>/refund</code></strong>: memproses pengembalian dana dalam batas <code>REFUND_DEADLINE_HOURS</code> (default 72 jam).</li>
+        </ul>
+        <figure class="shot">
+          <img src="./assets/dash5.png" alt="Panel 5 Kontrol Anggota" onclick="openLightbox(this.src)" />
+          <figcaption><b>Gambar 5.</b> Daftar anggota dari CSV aktif beserta badge status <code>LUNAS</code>/<code>BELUM</code> dan tombol tindakan admin.</figcaption>
+        </figure>
+
+        <h3 id="wa-preview">Contoh Hasil Balasan WhatsApp (<code>qwen3:8b</code>)</h3>
+        <figure class="shot portrait">
+          <img src="./assets/wa-chat.jpg" alt="Contoh hasil chat WhatsApp dengan bot Ollama qwen3:8b" onclick="openLightbox(this.src)" />
+          <figcaption><b>Gambar 6.</b> Contoh interaksi WhatsApp lokal yang ditenagai model <code>qwen3:8b</code> melalui Ollama.</figcaption>
+        </figure>
+      </section>
+
+      <section id="env-ref">
+        <h2>Referensi Variabel <code>.env</code> Utama</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Variabel</th><th>Contoh Nilai</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>OLLAMA_HOST</code></td><td><code>localhost</code> <em>(otomatis <code>host.docker.internal</code> di Docker)</em></td><td>Host server Ollama lokal</td></tr>
+              <tr><td><code>OLLAMA_PORT</code></td><td><code>11434</code></td><td>Port API Ollama lokal</td></tr>
+              <tr><td><code>OLLAMA_MODEL</code></td><td><code>qwen3:8b</code></td><td>Nama model LLM aktif</td></tr>
+              <tr><td><code>TARGET_GROUP_ID</code></td><td><code>120363432531973140@g.us</code></td><td>ID grup WA yang dipantau bot</td></tr>
+              <tr><td><code>ACTIVE_EVENT</code></td><td><code>20261227_futsal#1</code></td><td>Kode event aktif (<code>YYYYMMDD_event#ke</code>)</td></tr>
+              <tr><td><code>CSV_FILE</code></td><td><code>./data_pembayaran/pembayaran_20261227_futsal#1.csv</code></td><td>Lokasi CSV pembayaran aktif</td></tr>
+              <tr><td><code>AUTHORIZED_ADMINS</code></td><td><code>08119988105</code></td><td>Nomor WA admin untuk <code>/lunas</code></td></tr>
+              <tr><td><code>OPERATOR_WA</code></td><td><code>08119988105</code></td><td>Nomor tujuan test list kosong</td></tr>
+              <tr><td><code>REFUND_DEADLINE_HOURS</code></td><td><code>72</code></td><td>Batas waktu refund (3×24 jam)</td></tr>
+              <tr><td><code>DASHBOARD_PASSWORD</code></td><td><code>ganti-password-anda</code></td><td>Password konfirmasi aksi &amp; reset event</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <div class="callout-title">⚠️ Keamanan Git</div>
+          <p>Jangan meng-commit folder <code>auth_info/</code> maupun file <code>.env</code> ke repository publik karena menyimpan sesi WhatsApp aktif dan kredensial admin.</p>
+        </div>
+      </section>
+
+      <section id="maintenance">
+        <h2>Menghentikan &amp; Merawat Layanan</h2>
+        <p>Untuk reset daftar peserta mingguan/bulanan, gunakan dropdown <strong>Reset Event</strong> pada Panel 6 (<code>state_daftar_grup.json</code>) di dashboard dengan konfirmasi password admin. Untuk menghentikan container dan melepas RAM/GPU:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code># Lihat status container
+docker compose ps
+
+# Hentikan bot WhatsApp &amp; dashboard
+docker compose down
+
+# Hentikan model Ollama untuk melepas RAM/GPU
+ollama stop qwen3:8b</code></pre>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>Terinspirasi dari <a href="https://celestialdocs.hyperoot.dev/" target="_blank" rel="noopener">CelestialDocs</a></span>
+        <span>Sumber Markdown: <a href="./panduan-mac.md"><code>docs/panduan-mac.md</code></a></span>
+      </footer>
+    </main>
+
+    <aside class="toc" aria-label="Daftar isi halaman">
+      <div class="toc-title">On this page</div>
+      <a href="#overview">Pengantar &amp; Arsitektur</a>
+      <a href="#checklist">To-Do Cepat End User</a>
+      <a href="#prep-git">Tahap 1 — Preparing</a>
+      <a href="#prep-ollama" class="sub">Ollama &amp; qwen3:8b</a>
+      <a href="#prep-orbstack" class="sub">OrbStack Engine</a>
+      <a href="#install">Tahap 2 — Instalasi</a>
+      <a href="#dashboard">Tahap 3 — Dashboard</a>
+      <a href="#panel-1-2" class="sub">Panel 1–2: Ollama &amp; WA</a>
+      <a href="#panel-3" class="sub">Panel 3: Grup WA Bot</a>
+      <a href="#panel-4" class="sub">Panel 4: Event &amp; Approved</a>
+      <a href="#panel-5" class="sub">Panel 5: Kontrol Anggota</a>
+      <a href="#wa-preview" class="sub">Contoh Hasil Chat WA</a>
+      <a href="#env-ref">Referensi .env</a>
+      <a href="#maintenance">Perawatan Layanan</a>
+    </aside>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal" onclick="if(event.target.id==='searchModal') closeSearch()">
+    <div class="search-modal" role="dialog" aria-modal="true" aria-label="Pencarian dokumentasi">
+      <input type="search" id="searchInput" placeholder="Cari bagian, perintah, atau panel…" oninput="renderSearch(this.value)" />
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Perbesar tangkapan layar" />
+  </div>
+
+  <script>
+    const INDEX_ITEMS = [
+      { id: "overview", title: "Pengantar & Arsitektur", desc: "Baileys WebSocket, OrbStack, dan Ollama lokal qwen3:8b" },
+      { id: "checklist", title: "To-Do Cepat End User", desc: "Checklist interaktif 6 langkah instalasi di macOS" },
+      { id: "prep-git", title: "1. Instal Git via Homebrew", desc: "Perintah install Homebrew dan brew install git" },
+      { id: "prep-ollama", title: "2. Instal Ollama & qwen3:8b", desc: "ollama run, ollama list, curl /api/generate, ollama ps" },
+      { id: "prep-orbstack", title: "3. Instal OrbStack", desc: "brew install orbstack sebagai Docker engine macOS" },
+      { id: "install", title: "Tahap 2 — Instalasi Aplikasi", desc: "git clone, cp .env.sample .env, dan docker compose up -d --build" },
+      { id: "panel-1-2", title: "Panel 1–2: Ollama, WA & Settings", desc: "Gambar dash1-2.png — host.docker.internal:11434 dan ikon ⚙️" },
+      { id: "panel-3", title: "Panel 3: Auto-Deteksi Grup WA Bot", desc: "Gambar dash3.png — Deteksi Grup ID, status Admin ✅" },
+      { id: "panel-4", title: "Panel 4: Event, Test & Approved", desc: "Gambar dash4a.png & dash4b.png — YYYYMMDD_event#ke" },
+      { id: "panel-5", title: "Panel 5: Kontrol Anggota", desc: "Gambar dash5.png — /lunas, /hapus, /refund 3x24 jam" },
+      { id: "wa-preview", title: "Contoh Hasil Chat WhatsApp", desc: "Gambar wa-chat.jpg — balasan bot qwen3:8b" },
+      { id: "env-ref", title: "Referensi Variabel .env", desc: "OLLAMA_HOST, TARGET_GROUP_ID, ACTIVE_EVENT, OPERATOR_WA" },
+      { id: "maintenance", title: "Menghentikan & Merawat Layanan", desc: "docker compose down, ollama stop qwen3:8b, reset event" }
+    ];
+
+    // Theme persistence
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem("docs_theme");
+    if (savedTheme) {
+      root.dataset.theme = savedTheme;
+    } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      root.dataset.theme = "dark";
+    }
+    const syncThemeBtn = () => {
+      document.getElementById("themeBtn").textContent = root.dataset.theme === "dark" ? "☀️" : "🌙";
+    };
+    syncThemeBtn();
+    function toggleTheme() {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("docs_theme", root.dataset.theme);
+      syncThemeBtn();
+    }
+
+    // Layout width toggle (CelestialDocs feature)
+    if (localStorage.getItem("docs_wide") === "1") root.classList.add("wide");
+    function toggleWidth() {
+      root.classList.toggle("wide");
+      localStorage.setItem("docs_wide", root.classList.contains("wide") ? "1" : "0");
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    // Copy code
+    async function copyCode(btn) {
+      const code = btn.closest(".code-wrap").querySelector("pre").innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = "✓ Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+      } catch {
+        btn.textContent = "Copy gagal";
+      }
+    }
+
+    // Checklist persistence
+    document.querySelectorAll("[data-todo]").forEach((cb) => {
+      const key = "docs_todo_" + cb.dataset.todo;
+      cb.checked = localStorage.getItem(key) === "1";
+      cb.addEventListener("change", () => localStorage.setItem(key, cb.checked ? "1" : "0"));
+    });
+
+    // Search modal
+    function openSearch() {
+      document.getElementById("searchModal").classList.add("open");
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      renderSearch("");
+      setTimeout(() => input.focus(), 20);
+    }
+    function closeSearch() {
+      document.getElementById("searchModal").classList.remove("open");
+    }
+    function renderSearch(q) {
+      const term = q.trim().toLowerCase();
+      const hits = INDEX_ITEMS.filter(i => !term || (i.title + " " + i.desc).toLowerCase().includes(term));
+      const box = document.getElementById("searchResults");
+      box.innerHTML = hits.length
+        ? hits.map(i => `<a class="search-item" href="#${i.id}" onclick="closeSearch()"><strong>${i.title}</strong><span>${i.desc}</span></a>`).join("")
+        : `<div style="padding:1rem;color:var(--text-soft);font-size:13px;">Tidak ada hasil untuk "${q}".</div>`;
+    }
+
+    // Lightbox
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === "Escape") {
+        closeSearch();
+        closeLightbox();
+        document.getElementById("sidebar").classList.remove("open");
+      }
+    });
+
+    // Close mobile sidebar on link click
+    document.querySelectorAll(".sidebar-link").forEach(a => {
+      a.addEventListener("click", () => document.getElementById("sidebar").classList.remove("open"));
+    });
+
+    // Scroll-spy for sidebar & right TOC
+    const targets = [...document.querySelectorAll("main section[id], main h3[id]")];
+    const sideLinks = [...document.querySelectorAll(".sidebar-link")];
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (!visible.length) return;
+      const id = "#" + visible[0].target.id;
+      sideLinks.forEach(l => l.classList.toggle("active", l.getAttribute("href") === id));
+      tocLinks.forEach(l => l.classList.toggle("active", l.getAttribute("href") === id));
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    targets.forEach(t => observer.observe(t));
+  </script>
+</body>
+</html>

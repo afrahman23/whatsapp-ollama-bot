@@ -1,0 +1,14 @@
+node_modules/
+auth_info/
+.git/
+.gitignore
+.DS_Store
+.env
+bot.log
+qr_latest.txt
+.restart_bot
+images/
+README.md
+docker-compose.yaml
+Dockerfile
+.dockerignore
