@@ -46,7 +46,7 @@ Unduh Ollama untuk macOS dari [ollama.com/download/mac](https://ollama.com/downl
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
-ollama
+ollama --version
 ```
 
 > **Tip:** Contoh ini menggunakan **`qwen3:8b`** pada **MacBook Air M4 (16 GB RAM)**. Referensi:
