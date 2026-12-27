@@ -30,7 +30,7 @@ Aplikasi ini menghubungkan **WhatsApp** ke **server Ollama lokal** di Mac menggu
 
 ---
 
-## Tahap 1 — Preparing (Prasyarat di MacBook)
+## Tahap 1 — Persiapan (Prasyarat di MacBook)
 
 ### 1. Instal Git melalui Homebrew
 

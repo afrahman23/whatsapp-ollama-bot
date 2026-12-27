@@ -30,7 +30,7 @@ flowchart LR
 
 ---
 
-## Tahap 1 — Preparing (Prasyarat di MacBook)
+## Tahap 1 — Persiapan (Prasyarat di MacBook)
 
 ### 1. Instal Git melalui Homebrew
 
@@ -53,7 +53,7 @@ Unduh Ollama untuk macOS dari [ollama.com/download/mac](https://ollama.com/downl
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
-ollama
+ollama --version
 ```
 
 > [!TIP]
