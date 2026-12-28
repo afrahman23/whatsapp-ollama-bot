@@ -18,6 +18,7 @@ const app = express();
 const PORT = process.env.WEB_PORT || 3000;
 const ENV_PATH = path.join(__dirname, '.env');
 const QR_PATH = path.join(__dirname, 'qr_latest.txt');
+const STATUS_PATH = path.join(__dirname, 'wa_status.json');
 const LOG_PATH = path.resolve(__dirname, process.env.LOG_FILE || './bot.log');
 const STATE_PATH = path.resolve(__dirname, process.env.STATE_FILE || './state_daftar_grup.json');
 const GROUPS_PATH = path.join(__dirname, 'groups_cache.json');
@@ -133,9 +134,40 @@ function buildActiveBlankList() {
     };
 }
 
-app.get('/api/state', async (req, res) => {
+async function getWaConnectionSnapshot() {
     const hasQr = fs.existsSync(QR_PATH);
-    const qrDataUrl = hasQr ? await QRCode.toDataURL(fs.readFileSync(QR_PATH, 'utf8')) : null;
+    const qrDataUrl = hasQr
+        ? await QRCode.toDataURL(fs.readFileSync(QR_PATH, 'utf8'), { width: 260, margin: 2 })
+        : null;
+    let waStatus = {
+        status: hasQr ? 'qr' : 'disconnected',
+        info: hasQr ? 'Menunggu scan QR code...' : 'Belum ada status aktif dari bot-group.js.',
+        updatedAt: ''
+    };
+    if (fs.existsSync(STATUS_PATH)) {
+        try {
+            waStatus = JSON.parse(fs.readFileSync(STATUS_PATH, 'utf8'));
+        } catch {}
+    }
+    return {
+        connected: waStatus.status === 'connected' && !hasQr,
+        waStatus: waStatus.status,
+        waStatusInfo: waStatus.info || '',
+        waStatusUpdatedAt: waStatus.updatedAt || '',
+        qrDataUrl
+    };
+}
+
+app.get('/api/qr-status', async (req, res) => {
+    try {
+        res.json(await getWaConnectionSnapshot());
+    } catch (e) {
+        res.status(500).json({ connected: false, waStatus: 'error', waStatusInfo: e.message, qrDataUrl: null });
+    }
+});
+
+app.get('/api/state', async (req, res) => {
+    const waSnap = await getWaConnectionSnapshot();
     const groups = fs.existsSync(GROUPS_PATH) ? JSON.parse(fs.readFileSync(GROUPS_PATH, 'utf8')) : [];
     const envContent = fs.existsSync(ENV_PATH) ? fs.readFileSync(ENV_PATH, 'utf8') : '';
     const stateJson = fs.existsSync(STATE_PATH) ? fs.readFileSync(STATE_PATH, 'utf8') : '{}';
@@ -144,8 +176,7 @@ app.get('/api/state', async (req, res) => {
     const eventFiles = listAvailableEventFiles();
     const blankInfo = buildActiveBlankList();
     res.json({
-        connected: !hasQr,
-        qrDataUrl,
+        ...waSnap,
         groups,
         activeGroupId: getEnvValue('TARGET_GROUP_ID', ''),
         activeModel: getEnvValue('OLLAMA_MODEL', 'qwen3:8b'),

@@ -739,8 +739,42 @@ async function simpanEnv() {
     if (d.ok) setTimeout(tutupModalEnv, 900);
 }
 
+let lastQrKey = '';
+let lastWaConnected = null;
+
+function renderQrBox(s) {
+    const key = `${s.connected}|${s.waStatus}|${s.waStatusInfo}|${s.qrDataUrl || ''}|${s.waStatusUpdatedAt || ''}`;
+    if (key === lastQrKey) return;
+    lastQrKey = key;
+
+    const qrBox = document.getElementById('qrBox');
+    if (s.connected) {
+        qrBox.innerHTML = '<span class="badge ok">✅ WhatsApp Terhubung</span>';
+    } else if (s.qrDataUrl) {
+        const jam = s.waStatusUpdatedAt ? new Date(s.waStatusUpdatedAt).toLocaleTimeString('id-ID') : '-';
+        qrBox.innerHTML = `<p style="color:#d97706;font-size:12.5px;margin:0 0 8px;">📱 Scan QR via WhatsApp → Linked Devices <span style="color:#64748b;">(update ${jam}, auto-refresh 3 dtk)</span>:</p><img src="${s.qrDataUrl}" width="240" alt="QR Code WhatsApp" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px;" />`;
+    } else {
+        const msg = (s.waStatusInfo || 'WhatsApp terputus. Menunggu QR code baru...').replace(/[<>&]/g, '');
+        qrBox.innerHTML = `<span class="badge warn">⚠️ Tidak Terhubung</span><p style="color:#64748b;font-size:12px;margin:6px 0 0;">${msg}</p>`;
+    }
+
+    if (lastWaConnected === false && s.connected === true) {
+        loadState();
+    }
+    lastWaConnected = Boolean(s.connected);
+}
+
+async function pollQrStatus() {
+    try {
+        const r = await fetch('/api/qr-status', { cache: 'no-store' });
+        if (!r.ok) return;
+        const s = await r.json();
+        renderQrBox(s);
+    } catch {}
+}
+
 async function loadState() {
-    const res = await fetch('/api/state');
+    const res = await fetch('/api/state', { cache: 'no-store' });
     const s = await res.json();
     currentModel = s.activeModel;
     document.getElementById('envEditor').value = s.envContent;
@@ -752,9 +786,7 @@ async function loadState() {
     updateResetDropdown(s.stateJson, s.activeGroupId);
     document.getElementById('logBox').textContent = s.logs;
 
-    document.getElementById('qrBox').innerHTML = s.connected
-        ? '<span class="badge ok">✅ WhatsApp Terhubung</span>'
-        : `<p style="color:#d97706;font-size:12.5px;margin:0 0 8px;">📱 Scan QR via WhatsApp → Linked Devices:</p><img src="${s.qrDataUrl}" width="180" alt="QR Code WhatsApp" style="border:1px solid #e2e8f0;border-radius:8px;padding:4px;" />`;
+    renderQrBox(s);
 
     document.getElementById('groupsBox').innerHTML = s.groups.length === 0
         ? '<small style="color:#64748b;">Belum ada grup terdeteksi. Jalankan bot-group.js dulu atau klik Deteksi Grup ID.</small>'
@@ -786,6 +818,7 @@ async function loadState() {
 }
 
 loadState().then(cekOllama);
+setInterval(pollQrStatus, 3000);
 </script>
 </body>
 </html>

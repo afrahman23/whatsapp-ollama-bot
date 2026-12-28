@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const qrcodeTerminal = require('qrcode-terminal');
 const fs = require('fs');
@@ -14,6 +14,7 @@ const DEFAULT_LIST_TAG = (process.env.DEFAULT_LIST_TAG || '#futsal').toLowerCase
 const STATE_FILE = path.resolve(__dirname, process.env.STATE_FILE || './state_daftar_grup.json');
 const LOG_FILE = path.resolve(__dirname, process.env.LOG_FILE || './bot.log');
 const QR_FILE = path.join(__dirname, 'qr_latest.txt');
+const STATUS_FILE = path.join(__dirname, 'wa_status.json');
 const GROUPS_FILE = path.join(__dirname, 'groups_cache.json');
 const CMD_QUEUE_FILE = path.join(__dirname, 'command_queue.json');
 
@@ -30,6 +31,21 @@ function tulisLog(pesan) {
     const baris = `[${waktu}] ${pesan}`;
     console.log(baris);
     fs.appendFileSync(LOG_FILE, baris + '\n');
+}
+
+function tulisStatusWa(status, info = '') {
+    try {
+        tulisJsonAtomik(STATUS_FILE, { status, info, updatedAt: new Date().toISOString() });
+    } catch {}
+}
+
+function bersihkanAuthInfo() {
+    const authDir = path.join(__dirname, 'auth_info');
+    if (!fs.existsSync(authDir)) return;
+    // Hapus isinya saja agar folder bind-mount Docker tidak putus
+    for (const entry of fs.readdirSync(authDir)) {
+        fs.rmSync(path.join(authDir, entry), { recursive: true, force: true });
+    }
 }
 
 const simpanState = () => tulisJsonAtomik(STATE_FILE, stateDaftar);
@@ -451,21 +467,48 @@ async function prosesPesanMasuk(sock, chatId, msg, text, ts) {
 }
 
 async function startBot() {
+    tulisStatusWa('connecting', 'Menghubungkan ke WhatsApp...');
     const { state, saveCreds } = await useMultiFileAuthState('auth_info');
-    const sock = makeWASocket({ auth: state, logger: pino({ level: 'silent' }), printQRInTerminal: false });
+    let waVersion = undefined;
+    try {
+        const { version } = await fetchLatestBaileysVersion();
+        waVersion = version;
+    } catch (e) {
+        tulisLog(`⚠️ [WA] Gagal ambil versi terbaru Baileys (${e.message}), memakai versi bawaan.`);
+    }
+    const sock = makeWASocket({
+        ...(waVersion ? { version: waVersion } : {}),
+        browser: Browsers.ubuntu('Chrome'),
+        auth: state,
+        logger: pino({ level: 'silent' }),
+        printQRInTerminal: false
+    });
 
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
         if (qr) {
-            fs.writeFileSync(QR_FILE, qr);
+            const tmpQr = `${QR_FILE}.tmp`;
+            fs.writeFileSync(tmpQr, qr);
+            fs.renameSync(tmpQr, QR_FILE);
+            tulisStatusWa('qr', 'Menunggu scan QR code...');
             tulisLog('📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.');
             qrcodeTerminal.generate(qr, { small: true });
         }
         if (connection === 'close') {
+            activeSock = null;
             isConnected = false;
-            const reconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
-            tulisLog(`⚠️ Koneksi WA terputus. Reconnect: ${reconnect}`);
-            if (reconnect) {
+            const statusCode = lastDisconnect?.error?.output?.statusCode;
+            const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+            tulisLog(`⚠️ Koneksi WA terputus (code: ${statusCode ?? 'unknown'}). Reconnect: ${!isLoggedOut}`);
+            if (isLoggedOut) {
+                tulisStatusWa('logged_out', 'Sesi WA dilepas dari HP. Membersihkan sesi lama & membuat QR baru...');
+                if (fs.existsSync(QR_FILE)) fs.unlinkSync(QR_FILE);
+                bersihkanAuthInfo();
+                tulisLog('🧹 [AUTH] Sesi lama di auth_info/ dibersihkan otomatis. Membuat QR baru...');
+                if (reconnectTimer) clearTimeout(reconnectTimer);
+                reconnectTimer = setTimeout(startBot, 1500);
+            } else {
+                tulisStatusWa('reconnecting', `Koneksi terputus (code: ${statusCode ?? 'unknown'}), mencoba menghubungkan ulang...`);
                 if (reconnectTimer) clearTimeout(reconnectTimer);
                 reconnectTimer = setTimeout(startBot, 3000);
             }
@@ -473,6 +516,7 @@ async function startBot() {
             activeSock = sock;
             isConnected = true;
             if (fs.existsSync(QR_FILE)) fs.unlinkSync(QR_FILE);
+            tulisStatusWa('connected', 'WhatsApp terhubung');
             if (TARGET_GROUP_ID) {
                 const evCfg = getActiveEventConfig();
                 const labelEvent = evCfg.valid ? evCfg.header : DEFAULT_LIST_TAG;

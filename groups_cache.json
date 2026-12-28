@@ -1,7 +1,287 @@
 [
   {
+    "id": "120363172119613036@g.us",
+    "subject": "[Archived] Former IT 401",
+    "isAdmin": false
+  },
+  {
+    "id": "120363045747767676@g.us",
+    "subject": "PJJ Informatika UNSIA",
+    "isAdmin": false
+  },
+  {
+    "id": "628118003862-1522042494@g.us",
+    "subject": "Ijtima Nasional MKAI 2018",
+    "isAdmin": true
+  },
+  {
+    "id": "628128236652-1577942951@g.us",
+    "subject": "Grup Peduli Banjir",
+    "isAdmin": false
+  },
+  {
+    "id": "120363021790600565@g.us",
+    "subject": "NodeJS localhost (TEST)",
+    "isAdmin": true
+  },
+  {
+    "id": "120363332785823319@g.us",
+    "subject": "Kriptografi IF502",
+    "isAdmin": false
+  },
+  {
+    "id": "120363256779762474@g.us",
+    "subject": "Data Science 401",
+    "isAdmin": false
+  },
+  {
+    "id": "120363130843274119@g.us",
+    "subject": "Arzi Project",
+    "isAdmin": false
+  },
+  {
+    "id": "120363047994747053@g.us",
+    "subject": "My Family",
+    "isAdmin": true
+  },
+  {
+    "id": "6285782842718-1520072517@g.us",
+    "subject": "New Team IT",
+    "isAdmin": false
+  },
+  {
+    "id": "6285797512590-1566862457@g.us",
+    "subject": "my family👨‍👩‍👦‍👦",
+    "isAdmin": true
+  },
+  {
+    "id": "628567853402-1506480563@g.us",
+    "subject": "MSN MKAI 2017",
+    "isAdmin": true
+  },
+  {
+    "id": "120363117155451421@g.us",
+    "subject": "Informatika UNSIA 2022-2",
+    "isAdmin": false
+  },
+  {
+    "id": "120363021832427265@g.us",
+    "subject": "MCN-Pusat-Data",
+    "isAdmin": false
+  },
+  {
+    "id": "120363327134344748@g.us",
+    "subject": "IF502 Kriptografi dan Steganografi",
+    "isAdmin": false
+  },
+  {
+    "id": "6281213130862-1364284413@g.us",
+    "subject": "Mudrikah Family 💖",
+    "isAdmin": false
+  },
+  {
+    "id": "120363432953819591@g.us",
+    "subject": "Grup B",
+    "isAdmin": true
+  },
+  {
+    "id": "120363421002684056@g.us",
+    "subject": "IF-TA (TUGAS AKHIR) Semester Ganjil 25/26",
+    "isAdmin": false
+  },
+  {
+    "id": "120363045985592445@g.us",
+    "subject": "PJJ Informatika UNSIA",
+    "isAdmin": false
+  },
+  {
+    "id": "628567853402-1491291074@g.us",
+    "subject": "iLearnEnglish Kby",
+    "isAdmin": false
+  },
+  {
+    "id": "6282299199084-1631780638@g.us",
+    "subject": "PA CATUR NUGROHO",
+    "isAdmin": false
+  },
+  {
+    "id": "6285781198082-1511426466@g.us",
+    "subject": "MTCNA Alumni",
+    "isAdmin": false
+  },
+  {
+    "id": "120363344254406835@g.us",
+    "subject": "Tugas Akhir (TA)  Ganjil 2024-2025",
+    "isAdmin": false
+  },
+  {
+    "id": "6281289137431-1613774347@g.us",
+    "subject": "Penulis RajaPena 20/21",
+    "isAdmin": false
+  },
+  {
+    "id": "628567853402-1494036200@g.us",
+    "subject": "Ijtima Nasional 2017",
+    "isAdmin": true
+  },
+  {
+    "id": "6285782842718-1497522290@g.us",
+    "subject": "Tim Hotspot Ahmadiyah",
+    "isAdmin": false
+  },
+  {
+    "id": "120363390354935750@g.us",
+    "subject": "Tugas Data Mining",
+    "isAdmin": false
+  },
+  {
+    "id": "6281319327272-1527264442@g.us",
+    "subject": "Rempug rehab imah kolot",
+    "isAdmin": true
+  },
+  {
+    "id": "120363038211485385@g.us",
+    "subject": "Peserta Pelatihan MCN",
+    "isAdmin": false
+  },
+  {
+    "id": "628123787663-1471185077@g.us",
+    "subject": "ORTU SISWA BOARDING AL-WAHID",
+    "isAdmin": false
+  },
+  {
+    "id": "120363411995301420@g.us",
+    "subject": "IBM Skillsbuild University Education - Universitas Siber Asia | IT - 20 November",
+    "isAdmin": false
+  },
+  {
+    "id": "120363412412552077@g.us",
+    "subject": "Lulus Sidang TA Genap 2025 2026",
+    "isAdmin": false
+  },
+  {
+    "id": "120363345875978569@g.us",
+    "subject": "IF701 Pemrograman Bergerak",
+    "isAdmin": false
+  },
+  {
+    "id": "120363039570511250@g.us",
+    "subject": "Grup Wi-Fi Admin 🕌💫🪐",
+    "isAdmin": true
+  },
+  {
+    "id": "120363175167206150@g.us",
+    "subject": "[Former] IT 401",
+    "isAdmin": false
+  },
+  {
+    "id": "120363327654349214@g.us",
+    "subject": "IF501 DATA MINING",
+    "isAdmin": false
+  },
+  {
+    "id": "120363041790274742@g.us",
+    "subject": "Aplikasi Madrasah",
+    "isAdmin": false
+  },
+  {
+    "id": "120363327673365582@g.us",
+    "subject": "IF501 PEMROGRAMAN BERORIENTASI OBJEK ",
+    "isAdmin": false
+  },
+  {
+    "id": "6287777338294-1567250921@g.us",
+    "subject": "Ijtima MKAI ‘19 Kebayoran",
+    "isAdmin": false
+  },
+  {
+    "id": "120363425880568343@g.us",
+    "subject": "Bimbingan TA PJJ INFORMATIKA Bapak Ucuk Darusalam (Genap 2025-2026)",
+    "isAdmin": false
+  },
+  {
+    "id": "120363173667479504@g.us",
+    "subject": "IT 801 Sistem Pakar",
+    "isAdmin": false
+  },
+  {
+    "id": "628118003862-1540692287@g.us",
+    "subject": "Kelompok Rempoa - JAI Kby",
+    "isAdmin": false
+  },
+  {
+    "id": "6285721631098-1505272378@g.us",
+    "subject": "Penulis Raja Pena",
+    "isAdmin": false
+  },
+  {
+    "id": "6281380413466-1484614570@g.us",
+    "subject": "Tim kecil project hotspot",
+    "isAdmin": true
+  },
+  {
+    "id": "120363370335073682@g.us",
+    "subject": "Kelompok 3 - Pemrograman Bergerak",
+    "isAdmin": true
+  },
+  {
+    "id": "120363301499789418@g.us",
+    "subject": "ORANG TUA ASRAMA BU RATNA ",
+    "isAdmin": false
+  },
+  {
+    "id": "120363424842402207@g.us",
+    "subject": "Tugas Akhir (TA) Semester Genap 25/26",
+    "isAdmin": false
+  },
+  {
+    "id": "120363169681886000@g.us",
+    "subject": "[Archived] Former IT 401",
+    "isAdmin": false
+  },
+  {
+    "id": "120363088110932904@g.us",
+    "subject": "IT402 Bahasa Indonesia",
+    "isAdmin": false
+  },
+  {
+    "id": "120363432243556654@g.us",
+    "subject": "WISUDA KE-6 PERIODE II TA 25/26 #1",
+    "isAdmin": false
+  },
+  {
     "id": "120363432531973140@g.us",
     "subject": "Grup A",
+    "isAdmin": false
+  },
+  {
+    "id": "120363366352524623@g.us",
+    "subject": "KEL C PKN & Dasar Keamanan",
+    "isAdmin": false
+  },
+  {
+    "id": "120363427287380517@g.us",
+    "subject": "Lulus Sidang Ganjil 2025 2026 - Informatika",
+    "isAdmin": false
+  },
+  {
+    "id": "120363351601627259@g.us",
+    "subject": "P3TIK (Kelompok. 4)",
     "isAdmin": true
+  },
+  {
+    "id": "120363420175775110@g.us",
+    "subject": "UNSIA TUGAS AKHIR - Bapak Dr. Ucuk Darussalam, S.T., M.T.",
+    "isAdmin": false
+  },
+  {
+    "id": "120363404159289314@g.us",
+    "subject": "Bahasa Inggris IF102_Ganjil 25/26",
+    "isAdmin": false
+  },
+  {
+    "id": "120363418267899581@g.us",
+    "subject": "Ngorbit - Laravel 101 with Ilham Maulana",
+    "isAdmin": false
   }
 ]

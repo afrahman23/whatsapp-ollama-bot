@@ -265,3 +265,45 @@
 [2026-12-27 14:28:43] ⚠️ Koneksi WA terputus. Reconnect: true
 [2026-12-27 14:28:48] ✅ WhatsApp terhubung! Memantau grup 120363432531973140@g.us | Event: Event '#futsal 1, tanggal 27 Desember 2026'
 [2026-12-27 14:28:49] 📋 [GRUP] Sinkronisasi selesai: 1 grup disimpan ke groups_cache.json
+[2026-12-27 23:53:11] ✅ WhatsApp terhubung! Memantau grup 120363432531973140@g.us | Event: Event '#futsal 1, tanggal 27 Desember 2026'
+[2026-12-27 23:53:12] 📋 [GRUP] Sinkronisasi selesai: 1 grup disimpan ke groups_cache.json
+[2026-12-27 23:53:28] 🧪 [DASHBOARD /test] List pendaftaran kosong (TEST) dikirim ke operator 628119988105@s.whatsapp.net (20261227_futsal#1).
+[2026-12-27 23:54:56] 📊 [AI] Model: qwen3:8b | Token In: 143 | Token Out: 22
+[2026-12-27 23:54:56] 🛠️ [KOREKSI] List Event '#futsal 1, tanggal 27 Desember 2026' diperbarui (Pendaftaran *Mahatir* ditolak (belum bayar).)
+[2026-12-28 00:03:44] 🧪 [DASHBOARD /test] List pendaftaran kosong (TEST) dikirim ke operator 628119988105@s.whatsapp.net (20261227_futsal#1).
+[2026-12-28 00:18:18] 📨 [DASHBOARD /approved] List pendaftaran kosong dikirim ke grup 120363432531973140@g.us (20261227_futsal#1).
+[2026-12-28 00:19:14] 📊 [AI] Model: qwen3:8b | Token In: 141 | Token Out: 21
+[2026-12-28 00:19:14] 🛠️ [KOREKSI] List Event '#futsal 1, tanggal 27 Desember 2026' diperbarui (Ada nama sebelumnya yang terlewat saat copas.)
+[2026-12-28 00:24:51] 📊 [AI] Model: qwen3:8b | Token In: 169 | Token Out: 26
+[2026-12-28 00:24:52] 🛠️ [KOREKSI] List Event '#futsal 1, tanggal 27 Desember 2026' diperbarui (Pendaftaran *Prabowo* ditolak (belum bayar).)
+[2026-12-28 00:49:11] ⚠️ Koneksi WA terputus. Reconnect: true
+[2026-12-28 00:49:24] ⚠️ Koneksi WA terputus. Reconnect: true
+[2026-12-28 00:49:29] ✅ WhatsApp terhubung! Memantau grup 120363432531973140@g.us | Event: Event '#futsal 1, tanggal 27 Desember 2026'
+[2026-12-28 00:49:30] 📋 [GRUP] Sinkronisasi selesai: 1 grup disimpan ke groups_cache.json
+[2026-12-28 09:40:26] ⚠️ Koneksi WA terputus. Reconnect: true
+[2026-12-28 09:40:33] ⚠️ Koneksi WA terputus. Reconnect: false
+[2026-12-28 10:03:26] ⚠️ Koneksi WA terputus. Reconnect: false
+[2026-12-28 12:42:33] ⚠️ Koneksi WA terputus (code: 401). Reconnect: false
+[2026-12-28 12:42:34] 🧹 [AUTH] Sesi lama di auth_info/ dibersihkan otomatis. Membuat QR baru...
+[2026-12-28 12:42:36] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:43:36] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:43:56] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:44:16] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:44:36] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:44:56] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:45:17] ⚠️ Koneksi WA terputus (code: 408). Reconnect: true
+[2026-12-28 12:45:21] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:46:21] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:46:41] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:47:01] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:47:21] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:47:41] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:48:01] ⚠️ Koneksi WA terputus (code: 408). Reconnect: true
+[2026-12-28 12:48:05] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:49:10] 📱 QR Code baru tersedia. Silakan scan lewat Terminal atau Web Panel.
+[2026-12-28 12:49:34] ⚠️ Koneksi WA terputus (code: 515). Reconnect: true
+[2026-12-28 12:49:41] ✅ WhatsApp terhubung! Memantau grup 120363432531973140@g.us | Event: Event '#futsal 1, tanggal 27 Desember 2026'
+[2026-12-28 12:49:43] 📋 [GRUP] Sinkronisasi selesai: 57 grup disimpan ke groups_cache.json
+[2026-12-28 12:49:43] 🧪 [DASHBOARD /test] List pendaftaran kosong (TEST) dikirim ke operator 628119988105@s.whatsapp.net (20261227_futsal#1).
+[2026-12-28 12:49:54] 📋 [GRUP] Sinkronisasi selesai: 57 grup disimpan ke groups_cache.json
+[2026-12-28 12:51:15] 🧪 [DASHBOARD /test] List pendaftaran kosong (TEST) dikirim ke operator 628119988105@s.whatsapp.net (20261227_futsal#1).
