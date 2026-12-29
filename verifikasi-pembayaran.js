@@ -105,7 +105,7 @@ function cekStatusLunas(nama) {
 
 async function filterDanJapriBelumBayar(sock, msg, judulList, names) {
     const records = bacaDataCsv();
-    const namaLolos = [], namaDitolak = [];
+    const namaLolos = [], namaDitolak = [], dmLogs = [];
     const perTarget = new Map();
     const fallbackSender = msg.key.participantAlt || msg.key.participant || msg.participant;
 
@@ -119,18 +119,36 @@ async function filterDanJapriBelumBayar(sock, msg, judulList, names) {
         }
         namaDitolak.push(n);
         const no = rec ? normWa(rec.noWa) : '';
-        const targetJid = no.length >= 10 ? no + '@s.whatsapp.net' : fallbackSender;
-        if (targetJid) {
-            if (!perTarget.has(targetJid)) perTarget.set(targetJid, []);
-            perTarget.get(targetJid).push(n);
+        const csvJid = no.length >= 10 ? no + '@s.whatsapp.net' : '';
+        const targets = [];
+        if (csvJid) targets.push(csvJid);
+        if (fallbackSender && (!csvJid || (fallbackSender.endsWith('@s.whatsapp.net') && fallbackSender !== csvJid))) {
+            targets.push(fallbackSender);
+        }
+        for (const t of targets) {
+            if (!perTarget.has(t)) perTarget.set(t, []);
+            perTarget.get(t).push(n);
         }
     }
 
     for (const [targetJid, listNama] of perTarget.entries()) {
         const teks = 'Halo, terkait pendaftaran *' + listNama.join(', ') + '* pada *' + judulList + '*:\n\nMohon maaf belum dapat terdaftar sebelum menyelesaikan pembayaran. Terima kasih.';
-        try { await sock.sendMessage(targetJid, { text: teks }); } catch {}
+        try {
+            await sock.sendMessage(targetJid, { text: teks });
+            dmLogs.push(`DM terkirim → ${targetJid}`);
+        } catch (e) {
+            dmLogs.push(`DM gagal → ${targetJid} (${e.message})`);
+            if (fallbackSender && targetJid !== fallbackSender) {
+                try {
+                    await sock.sendMessage(fallbackSender, { text: teks });
+                    dmLogs.push(`DM fallback terkirim → ${fallbackSender}`);
+                } catch (e2) {
+                    dmLogs.push(`DM fallback gagal → ${fallbackSender} (${e2.message})`);
+                }
+            }
+        }
     }
-    return { namaLolos, namaDitolak };
+    return { namaLolos, namaDitolak, dmLogs };
 }
 
 function tglWIB() {

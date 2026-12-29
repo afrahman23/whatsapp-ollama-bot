@@ -472,10 +472,31 @@ app.post('/api/save-csv', (req, res) => {
         .filter(Boolean);
 
     simpanDataCsv(cleaned);
+
+    // Sinkronkan state_daftar_grup.json: hapus peserta yang statusnya sudah bukan LUNAS
+    const lunasSet = new Set(cleaned.filter(r => r.status === 'LUNAS').map(r => r.nama.toLowerCase()));
+    if (fs.existsSync(STATE_PATH)) {
+        try {
+            const state = JSON.parse(fs.readFileSync(STATE_PATH, 'utf8'));
+            let stateChanged = false;
+            for (const gid of Object.keys(state)) {
+                if (!state[gid] || typeof state[gid] !== 'object') continue;
+                for (const key of Object.keys(state[gid])) {
+                    const list = state[gid][key];
+                    if (!list || !Array.isArray(list.entries)) continue;
+                    const before = list.entries.length;
+                    list.entries = list.entries.filter(e => lunasSet.has(String(e.name || '').trim().toLowerCase()));
+                    if (list.entries.length < before) stateChanged = true;
+                }
+            }
+            if (stateChanged) writeJsonSafe(STATE_PATH, state);
+        } catch {}
+    }
+
     res.json({
         ok: true,
         members: bacaDataCsv(),
-        msg: '✅ Data CSV berhasil disimpan (' + cleaned.length + ' anggota)!'
+        msg: '✅ Data CSV berhasil disimpan (' + cleaned.length + ' anggota) & disinkronkan ke state list!'
     });
 });
 

@@ -4,7 +4,7 @@ const pino = require('pino');
 const qrcodeTerminal = require('qrcode-terminal');
 const fs = require('fs');
 const path = require('path');
-const { filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, kirimJapriPembatalan, eksekusiRefund } = require('./verifikasi-pembayaran');
+const { cekStatusLunas, filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, kirimJapriPembatalan, eksekusiRefund } = require('./verifikasi-pembayaran');
 const { getActiveEventConfig, parseEventCode } = require('./event-helper');
 
 const OLLAMA_URL = `http://${process.env.OLLAMA_HOST || 'localhost'}:${process.env.OLLAMA_PORT || 11434}/api/chat`;
@@ -312,7 +312,10 @@ async function prosesPerintahDashboard(sock, cmd) {
             tulisLog(`❌ [DASHBOARD /refund] ${hasil.error}`);
             return;
         }
-        tulisLog(`💸 [DASHBOARD /refund] ${hasil.anggota.nama} telah REFUNDED — bukti refund dikirim japri.`);
+        const { removed } = TARGET_GROUP_ID
+            ? hapusNamaDariState(TARGET_GROUP_ID, hasil.anggota.nama)
+            : { removed: false };
+        tulisLog(`💸 [DASHBOARD /refund] ${hasil.anggota.nama} telah REFUNDED — bukti refund dikirim japri (dihapus dari list: ${removed}).`);
     }
 }
 
@@ -430,10 +433,20 @@ async function prosesPesanMasuk(sock, chatId, msg, text, ts) {
 
     const listData = stateDaftar[chatId][listKey];
     if (targetList.header) listData.header = targetList.header;
+
+    // Bersihkan peserta yang status CSV-nya sudah bukan LUNAS (mis. REFUNDED / BATAL / BELUM)
+    const sebelumPrune = listData.entries.length;
+    listData.entries = listData.entries.filter(e => cekStatusLunas(e.name));
+    const prunedCount = sebelumPrune - listData.entries.length;
+    if (prunedCount > 0) {
+        tulisLog(`🧹 [SYNC] ${prunedCount} peserta non-LUNAS dibersihkan dari list ${listData.header || listTag}.`);
+    }
+
     const existing = new Set(listData.entries.map(e => e.name.toLowerCase()));
     const baru = parsed.names.map(n => n.trim()).filter(n => n && !existing.has(n.toLowerCase()));
 
-    const { namaLolos, namaDitolak } = await filterDanJapriBelumBayar(sock, msg, `${listData.header || listData.title} (${listTag})`, baru);
+    const { namaLolos, namaDitolak, dmLogs } = await filterDanJapriBelumBayar(sock, msg, `${listData.header || listData.title} (${listTag})`, baru);
+    if (dmLogs && dmLogs.length) tulisLog(`📩 [JAPRI] ${dmLogs.join(' | ')}`);
     for (const nama of namaLolos) {
         existing.add(nama.toLowerCase());
         listData.entries.push({ name: nama, timestamp: ts });
