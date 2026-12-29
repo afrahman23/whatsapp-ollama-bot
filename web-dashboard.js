@@ -3,7 +3,7 @@ const express = require('express');
 const QRCode = require('qrcode');
 const fs = require('fs');
 const path = require('path');
-const { bacaDataCsv } = require('./verifikasi-pembayaran');
+const { bacaDataCsv, simpanDataCsv } = require('./verifikasi-pembayaran');
 const {
     DATA_DIR,
     ensureDataDir,
@@ -434,6 +434,48 @@ app.post('/api/reset-state', (req, res) => {
         ok: true,
         deletedKeys,
         msg: '🧹 Event "' + label + '" berhasil direset (' + deletedKeys.length + ' list dibersihkan) & disinkronkan ke bot!'
+    });
+});
+
+app.post('/api/save-csv', (req, res) => {
+    const { records, password } = req.body;
+    if (password !== getEnvValue('DASHBOARD_PASSWORD', 'admin123')) {
+        return res.status(403).json({ ok: false, msg: '⛔ Password Admin salah!' });
+    }
+    if (!Array.isArray(records)) {
+        return res.status(400).json({ ok: false, msg: '⚠️ Data CSV tidak valid.' });
+    }
+    const allowedStatus = new Set(['BELUM', 'LUNAS', 'BATAL', 'BATAL_PENDING_REFUND', 'REFUNDED']);
+    const now = String(Math.floor(Date.now() / 1000));
+    const cleaned = records
+        .map(r => {
+            const nama = String(r.nama || '').trim();
+            if (!nama) return null;
+            const rawStatus = String(r.status || 'BELUM').trim().toUpperCase();
+            const status = allowedStatus.has(rawStatus) ? rawStatus : 'BELUM';
+            let waktuBatal = String(r.waktuBatal || '').trim();
+            if (status === 'BELUM' || status === 'LUNAS' || status === 'BATAL') {
+                waktuBatal = '';
+            } else if (status === 'BATAL_PENDING_REFUND' && !waktuBatal) {
+                waktuBatal = now;
+            }
+            return {
+                nama,
+                status,
+                noWa: String(r.noWa || '').trim(),
+                noAnggota: String(r.noAnggota || '-').trim() || '-',
+                kelas: String(r.kelas || '-').trim() || '-',
+                noInv: String(r.noInv || '').trim(),
+                waktuBatal
+            };
+        })
+        .filter(Boolean);
+
+    simpanDataCsv(cleaned);
+    res.json({
+        ok: true,
+        members: bacaDataCsv(),
+        msg: '✅ Data CSV berhasil disimpan (' + cleaned.length + ' anggota)!'
     });
 });
 

@@ -185,6 +185,16 @@
         .badge.ok { background: #dcfce7; color: #166534; }
         .badge.warn { background: #fef3c7; color: #92400e; }
         .badge.info { background: #dbeafe; color: #1e40af; }
+        .badge.err { background: #fee2e2; color: #991b1b; }
+        .csv-table input, .csv-table select {
+            width: 100%;
+            min-width: 80px;
+            padding: 5px 7px;
+            font-size: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+        .csv-table td { padding: 6px 5px; }
 
         /* Modal Popup (.env) */
         .modal-backdrop {
@@ -386,7 +396,10 @@
     <div class="card card-full">
         <div class="hdr">
             <h3>5. Kontrol Anggota: /lunas, /hapus (Batal) &amp; /refund (3x24 Jam)</h3>
-            <small style="color:#64748b;">Klik tombol aksi → konfirmasi password admin (<code>.env</code>)</small>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <small style="color:#64748b;">Notif dikirim japri • Konfirmasi password admin (<code>.env</code>)</small>
+                <button class="sec" type="button" onclick="bukaModalCsv()">✏️ Edit Data CSV</button>
+            </div>
         </div>
         <div class="table-wrap">
             <table>
@@ -421,6 +434,46 @@
         </div>
     </div>
 
+    <!-- Modal Edit Data CSV -->
+    <div id="csvModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="csvModalTitle" onclick="if(event.target.id==='csvModal') tutupModalCsv()">
+        <div class="modal" style="max-width:960px;">
+            <div class="modal-hdr">
+                <h3 id="csvModalTitle">✏️ Edit Data CSV Anggota Aktif</h3>
+                <button class="icon-btn" type="button" onclick="tutupModalCsv()" aria-label="Tutup editor CSV">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="hint">Ubah nama, status, nomor WA, atau tambah/hapus anggota. Status <code>BELUM</code>/<code>BATAL</code> otomatis tanpa batas refund 72 jam.</p>
+                <div class="table-wrap">
+                    <table class="csv-table">
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Status</th>
+                                <th>No WA</th>
+                                <th>No Anggota</th>
+                                <th>Kelas</th>
+                                <th>No Inv</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="csvEditorBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:0.75rem;">
+                    <button class="sec" type="button" onclick="tambahBarisCsv()">➕ Tambah Anggota</button>
+                </div>
+                <div id="csvModalMsg" style="display:none;margin-top:0.75rem;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;"></div>
+            </div>
+            <div class="modal-ftr" style="justify-content:space-between;flex-wrap:wrap;">
+                <input type="password" id="csvAdminPass" placeholder="Password Admin (.env)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;min-width:200px;">
+                <div style="display:flex;gap:0.6rem;">
+                    <button class="sec" type="button" onclick="tutupModalCsv()">Tutup</button>
+                    <button class="grn" type="button" onclick="simpanCsv()">💾 Simpan CSV</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Pengaturan .env -->
     <div id="envModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="envModalTitle" onclick="tutupJikaBackdrop(event)">
         <div class="modal">
@@ -443,6 +496,75 @@
 <script>
 let currentModel = 'qwen3:8b';
 let activeResetGroupId = '';
+let currentMembers = [];
+
+function escAttr(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function showCsvMsg(text, err = false) {
+    const m = document.getElementById('csvModalMsg');
+    m.style.display = 'block';
+    m.style.background = err ? '#fee2e2' : '#dcfce7';
+    m.style.color = err ? '#991b1b' : '#166534';
+    m.textContent = text;
+}
+
+function buatBarisCsvHtml(r = {}) {
+    const st = (r.status || 'BELUM').toUpperCase();
+    const statuses = ['BELUM', 'LUNAS', 'BATAL', 'BATAL_PENDING_REFUND', 'REFUNDED'];
+    const opts = statuses.map(s => `<option value="${s}" ${s === st ? 'selected' : ''}>${s}</option>`).join('');
+    return `<tr data-waktu-batal="${escAttr(r.waktuBatal || '')}">
+        <td><input type="text" data-k="nama" value="${escAttr(r.nama || '')}" placeholder="Nama"></td>
+        <td><select data-k="status">${opts}</select></td>
+        <td><input type="text" data-k="noWa" value="${escAttr(r.noWa || '')}" placeholder="628xxx"></td>
+        <td><input type="text" data-k="noAnggota" value="${escAttr(r.noAnggota || '-')}" placeholder="A1" style="min-width:60px;"></td>
+        <td><input type="text" data-k="kelas" value="${escAttr(r.kelas || '-')}" placeholder="Kluster 1"></td>
+        <td><input type="text" data-k="noInv" value="${escAttr(r.noInv || '')}" placeholder="XX101" style="min-width:70px;"></td>
+        <td><button class="red" type="button" onclick="this.closest('tr').remove()" title="Hapus baris">🗑️</button></td>
+    </tr>`;
+}
+
+function bukaModalCsv() {
+    document.getElementById('csvModalMsg').style.display = 'none';
+    document.getElementById('csvAdminPass').value = '';
+    document.getElementById('csvEditorBody').innerHTML = currentMembers.map(buatBarisCsvHtml).join('');
+    document.getElementById('csvModal').classList.add('open');
+}
+
+function tutupModalCsv() {
+    document.getElementById('csvModal').classList.remove('open');
+}
+
+function tambahBarisCsv() {
+    document.getElementById('csvEditorBody').insertAdjacentHTML('beforeend', buatBarisCsvHtml({ status: 'BELUM', noAnggota: '-', kelas: '-' }));
+}
+
+async function simpanCsv() {
+    const password = document.getElementById('csvAdminPass').value;
+    if (!password) return showCsvMsg('⚠️ Masukkan Password Admin (.env) terlebih dahulu.', true);
+    const rows = [...document.querySelectorAll('#csvEditorBody tr')];
+    const records = rows.map(tr => {
+        const rec = { waktuBatal: tr.dataset.waktuBatal || '' };
+        tr.querySelectorAll('[data-k]').forEach(el => { rec[el.dataset.k] = el.value.trim(); });
+        return rec;
+    }).filter(r => r.nama);
+    try {
+        const r = await fetch('/api/save-csv', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ records, password })
+        });
+        const d = await r.json();
+        showCsvMsg(d.msg, !d.ok);
+        showMsg(d.msg, !d.ok);
+        if (d.ok) {
+            await loadState();
+            setTimeout(tutupModalCsv, 700);
+        }
+    } catch (e) {
+        showCsvMsg('❌ Gagal menyimpan CSV: ' + e.message, true);
+    }
+}
 
 function showMsg(text, err = false) {
     const b = document.getElementById('banner');
@@ -796,22 +918,27 @@ async function loadState() {
             <td style="text-align:right;">${g.id === s.activeGroupId ? '<span class="badge info">✔ Aktif</span>' : `<button type="button" onclick="pilihGrup('${g.id}')">Pilih</button>`}</td>
           </tr>`).join('') + '</tbody></table>';
 
+    currentMembers = s.members || [];
     const now = Math.floor(Date.now() / 1000);
-    document.getElementById('memberBody').innerHTML = s.members.map(m => {
-        let badge = `<span class="badge">${m.status}</span>`;
-        if (m.status === 'LUNAS') badge = `<span class="badge ok">✅ LUNAS (${m.noInv})</span>`;
-        if (m.status === 'BATAL_PENDING_REFUND') {
+    document.getElementById('memberBody').innerHTML = currentMembers.map(m => {
+        const st = (m.status || 'BELUM').toUpperCase();
+        let badge = `<span class="badge">${st}</span>`;
+        if (st === 'LUNAS') badge = `<span class="badge ok">✅ LUNAS (${m.noInv})</span>`;
+        if (st === 'BATAL') badge = '<span class="badge err">🚫 BATAL (Tanpa Refund)</span>';
+        if (st === 'BATAL_PENDING_REFUND') {
             const sisa = Math.max(0, s.batasJam - ((now - Number(m.waktuBatal || now)) / 3600)).toFixed(1);
             badge = `<span class="badge warn">⏳ BATAL (Sisa Refund: ${sisa} jam)</span>`;
         }
-        if (m.status === 'REFUNDED') badge = '<span class="badge info">💸 REFUNDED</span>';
+        if (st === 'REFUNDED') badge = '<span class="badge info">💸 REFUNDED</span>';
+        const canRefund = st === 'BATAL_PENDING_REFUND' || st === 'LUNAS';
+        const safeNama = String(m.nama || '').replace(/'/g, "\\'");
         return `<tr>
-            <td><b>${m.nama}</b> <span style="color:#64748b;font-size:12px;">(${m.noAnggota} • ${m.kelas})</span><br><code>${m.noWa}</code></td>
+            <td><b>${escAttr(m.nama)}</b> <span style="color:#64748b;font-size:12px;">(${escAttr(m.noAnggota)} • ${escAttr(m.kelas)})</span><br><code>${escAttr(m.noWa)}</code></td>
             <td>${badge}</td>
             <td class="actions-cell">
-                <button class="grn" type="button" onclick="aksiAdmin('lunas','${m.nama}')">/lunas</button>
-                <button class="red" type="button" onclick="aksiAdmin('hapus','${m.nama}')">/hapus</button>
-                <button class="amb" type="button" onclick="aksiAdmin('refund','${m.nama}')">/refund</button>
+                <button class="grn" type="button" onclick="aksiAdmin('lunas','${safeNama}')">/lunas</button>
+                <button class="red" type="button" onclick="aksiAdmin('hapus','${safeNama}')">/hapus</button>
+                <button class="amb" type="button" onclick="aksiAdmin('refund','${safeNama}')" ${canRefund ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;" title="Tidak ada pembayaran untuk di-refund"'}>/refund</button>
             </td>
         </tr>`;
     }).join('');

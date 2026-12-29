@@ -4,7 +4,7 @@ const pino = require('pino');
 const qrcodeTerminal = require('qrcode-terminal');
 const fs = require('fs');
 const path = require('path');
-const { filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, eksekusiRefund } = require('./verifikasi-pembayaran');
+const { filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, kirimJapriPembatalan, eksekusiRefund } = require('./verifikasi-pembayaran');
 const { getActiveEventConfig, parseEventCode } = require('./event-helper');
 
 const OLLAMA_URL = `http://${process.env.OLLAMA_HOST || 'localhost'}:${process.env.OLLAMA_PORT || 11434}/api/chat`;
@@ -278,11 +278,8 @@ async function prosesPerintahDashboard(sock, cmd) {
                 list.entries.sort((a, b) => a.timestamp - b.timestamp);
                 simpanState();
             }
-            await sock.sendMessage(TARGET_GROUP_ID, {
-                text: `✅ *Pembayaran Terverifikasi (${jam} WIB)*\nStatus *${hasil.anggota.nama}* telah *LUNAS* (Inv: \`${hasil.anggota.noInv}\`) dan masuk ke daftar:\n\n${formatDaftarResmi(list)}`
-            });
         }
-        tulisLog(`🧾 [DASHBOARD /lunas] ${hasil.anggota.nama} (Inv: ${hasil.anggota.noInv}) diproses.`);
+        tulisLog(`🧾 [DASHBOARD /lunas] ${hasil.anggota.nama} (Inv: ${hasil.anggota.noInv}) — kwitansi dikirim japri.`);
         return;
     }
 
@@ -292,20 +289,20 @@ async function prosesPerintahDashboard(sock, cmd) {
             tulisLog(`❌ [DASHBOARD /hapus] ${hasil.error}`);
             return;
         }
+        await kirimJapriPembatalan(sock, hasil.anggota, hasil.perluRefund);
         const { removed, updatedTaggedLists } = TARGET_GROUP_ID
             ? hapusNamaDariState(TARGET_GROUP_ID, hasil.anggota.nama)
             : { removed: false, updatedTaggedLists: [] };
 
-        if (TARGET_GROUP_ID) {
-            const batasJam = Number(process.env.REFUND_DEADLINE_HOURS) || 72;
+        if (TARGET_GROUP_ID && removed) {
             const defList = getDefaultListInfo();
             const listUtama = updatedTaggedLists[0] || stateDaftar[TARGET_GROUP_ID]?.[defList.key];
-            const infoDaftar = listUtama ? `\n\n${formatDaftarResmi(listUtama)}` : '';
-            await sock.sendMessage(TARGET_GROUP_ID, {
-                text: `🗑️ *Peserta Dibatalkan (${jam} WIB)*\n*${hasil.anggota.nama}* dihapus dari daftar (Status: BATAL, batas refund ${batasJam} jam).${infoDaftar}`
-            });
+            if (listUtama) {
+                await sock.sendMessage(TARGET_GROUP_ID, { text: formatDaftarResmi(listUtama) });
+            }
         }
-        tulisLog(`🗑️ [DASHBOARD /hapus] ${hasil.anggota.nama} ditandai BATAL_PENDING_REFUND (dihapus dari list: ${removed}).`);
+        const statusLabel = hasil.perluRefund ? 'BATAL_PENDING_REFUND' : 'BATAL (tanpa refund)';
+        tulisLog(`🗑️ [DASHBOARD /hapus] ${hasil.anggota.nama} ditandai ${statusLabel} (japri terkirim, dihapus dari list: ${removed}).`);
         return;
     }
 
@@ -315,12 +312,7 @@ async function prosesPerintahDashboard(sock, cmd) {
             tulisLog(`❌ [DASHBOARD /refund] ${hasil.error}`);
             return;
         }
-        if (TARGET_GROUP_ID) {
-            await sock.sendMessage(TARGET_GROUP_ID, {
-                text: `💸 *Refund Selesai (${jam} WIB)*\nPengembalian dana untuk *${hasil.anggota.nama}* telah diproses (Ref: \`${hasil.anggota.noInv || '-'}\`).`
-            });
-        }
-        tulisLog(`💸 [DASHBOARD /refund] ${hasil.anggota.nama} telah REFUNDED.`);
+        tulisLog(`💸 [DASHBOARD /refund] ${hasil.anggota.nama} telah REFUNDED — bukti refund dikirim japri.`);
     }
 }
 
@@ -413,12 +405,7 @@ async function prosesPesanMasuk(sock, chatId, msg, text, ts) {
             list.entries.sort((a, b) => a.timestamp - b.timestamp);
             simpanState();
         }
-
-        const jam = new Date(ts * 1000).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' });
-        await sock.sendMessage(TARGET_GROUP_ID, {
-            text: `✅ *Pembayaran Terverifikasi (${jam} WIB)*\nStatus *${hasil.anggota.nama}* telah *LUNAS* (Inv: \`${hasil.anggota.noInv}\`) dan masuk ke daftar:\n\n${formatDaftarResmi(list)}`
-        });
-        tulisLog(`🧾 [LUNAS] ${hasil.anggota.nama} (Inv: ${hasil.anggota.noInv}) masuk ke ${defList.header || defList.tag}`);
+        tulisLog(`🧾 [LUNAS] ${hasil.anggota.nama} (Inv: ${hasil.anggota.noInv}) masuk ke ${defList.header || defList.tag} — kwitansi dikirim japri.`);
         return;
     }
 
@@ -457,9 +444,8 @@ async function prosesPesanMasuk(sock, chatId, msg, text, ts) {
 
     const resmi = formatDaftarResmi(listData);
     if (bersih.replace(/\s+/g, ' ').trim().toLowerCase() !== resmi.replace(/\s+/g, ' ').trim().toLowerCase()) {
-        const jam = new Date(ts * 1000).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' });
-        const alasan = namaDitolak.length ? `Pendaftaran *${namaDitolak.join(', ')}* ditolak (belum bayar).` : `Ada nama sebelumnya yang terlewat saat copas.`;
-        await sock.sendMessage(chatId, { text: `⚠️ *Koreksi Urutan Admin (${jam} WIB)*\n${alasan} Daftar resmi:\n\n${resmi}` }, { quoted: msg });
+        const alasan = namaDitolak.length ? `Pendaftaran ${namaDitolak.join(', ')} ditolak (belum bayar, notif dikirim japri).` : `Ada nama sebelumnya yang terlewat saat copas.`;
+        await sock.sendMessage(chatId, { text: resmi });
         tulisLog(`🛠️ [KOREKSI] List ${listData.header || listTag} diperbarui (${alasan})`);
     } else {
         tulisLog(`✅ [VALID] List ${listData.header || listTag} sesuai urutan timestamp.`);

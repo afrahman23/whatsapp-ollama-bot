@@ -79,10 +79,22 @@ function bacaDataCsv() {
     });
 }
 
+function cleanCsvField(val) {
+    return String(val ?? '').replace(/[\r\n,]+/g, ' ').trim();
+}
+
 function simpanDataCsv(records) {
     const csvFile = getCsvFile();
     const header = 'nama,status,no_wa,no_anggota,kelas,no_inv,waktu_batal';
-    const rows = records.map(r => [r.nama, r.status, r.noWa, r.noAnggota, r.kelas, r.noInv, r.waktuBatal || ''].join(','));
+    const rows = records.map(r => [
+        cleanCsvField(r.nama),
+        cleanCsvField(r.status || 'BELUM').toUpperCase(),
+        cleanCsvField(r.noWa),
+        cleanCsvField(r.noAnggota || '-'),
+        cleanCsvField(r.kelas || '-'),
+        cleanCsvField(r.noInv),
+        cleanCsvField(r.waktuBatal)
+    ].join(','));
     fs.writeFileSync(csvFile, [header, ...rows].join('\n') + '\n');
 }
 
@@ -92,18 +104,31 @@ function cekStatusLunas(nama) {
 }
 
 async function filterDanJapriBelumBayar(sock, msg, judulList, names) {
+    const records = bacaDataCsv();
     const namaLolos = [], namaDitolak = [];
+    const perTarget = new Map();
+    const fallbackSender = msg.key.participantAlt || msg.key.participant || msg.participant;
+
     for (const raw of names) {
         const n = raw.trim();
         if (!n) continue;
-        cekStatusLunas(n) ? namaLolos.push(n) : namaDitolak.push(n);
-    }
-    if (namaDitolak.length) {
-        const sender = msg.key.participantAlt || msg.key.participant || msg.participant;
-        if (sender) {
-            const teks = 'Halo, terkait pendaftaran *' + namaDitolak.join(', ') + '* pada list *' + judulList + '*:\n\nmaaf belum dapat mendaftar sebelum membayar kewajiban';
-            try { await sock.sendMessage(sender, { text: teks }); } catch {}
+        const rec = records.find(r => r.nama.toLowerCase() === n.toLowerCase());
+        if (rec && rec.status.toUpperCase() === 'LUNAS') {
+            namaLolos.push(n);
+            continue;
         }
+        namaDitolak.push(n);
+        const no = rec ? normWa(rec.noWa) : '';
+        const targetJid = no.length >= 10 ? no + '@s.whatsapp.net' : fallbackSender;
+        if (targetJid) {
+            if (!perTarget.has(targetJid)) perTarget.set(targetJid, []);
+            perTarget.get(targetJid).push(n);
+        }
+    }
+
+    for (const [targetJid, listNama] of perTarget.entries()) {
+        const teks = 'Halo, terkait pendaftaran *' + listNama.join(', ') + '* pada *' + judulList + '*:\n\nMohon maaf belum dapat terdaftar sebelum menyelesaikan pembayaran. Terima kasih.';
+        try { await sock.sendMessage(targetJid, { text: teks }); } catch {}
     }
     return { namaLolos, namaDitolak };
 }
@@ -143,15 +168,47 @@ async function eksekusiLunas(sock, namaTarget, fallbackJid) {
     return { success: true, anggota };
 }
 
+function buatTeksPembatalan(a, perluRefund) {
+    const batas = Number(process.env.REFUND_DEADLINE_HOURS) || 72;
+    const bt = String.fromCharCode(96).repeat(3);
+    const infoRefund = perluRefund
+        ? '\nStatus  : ' + bt + 'BATAL (PENDING REFUND)' + bt + '\nRef. Inv. : ' + bt + (a.noInv || '-') + bt + '\nBatas Refund : ' + bt + batas + ' jam' + bt + '\n\nPengembalian dana dapat diproses dalam batas waktu ' + batas + ' jam.'
+        : '\nStatus  : ' + bt + 'BATAL' + bt + '\n\nKarena belum ada pembayaran tercatat, tidak ada proses refund.';
+    return '*INFORMASI PEMBATALAN KEIKUTSERTAAN*\n==========================\n\nHalo *' + a.nama + '*, pendaftaran Anda telah dibatalkan dan dihapus dari daftar peserta.' + infoRefund + '\n\nHormat kami,\n' + bt + 'Pengurus' + bt;
+}
+
+async function kirimJapriPembatalan(sock, anggota, perluRefund) {
+    const no = normWa(anggota.noWa);
+    if (sock && no.length >= 10) {
+        try {
+            await sock.sendMessage(no + '@s.whatsapp.net', { text: buatTeksPembatalan(anggota, perluRefund) });
+        } catch {}
+    }
+}
+
 function tandaiBatalPendingRefund(namaTarget) {
     const records = bacaDataCsv();
     const idx = records.findIndex(r => r.nama.toLowerCase() === namaTarget.trim().toLowerCase());
     if (idx === -1) return { success: false, error: 'Nama ' + namaTarget + ' tidak ditemukan di CSV.' };
+    const prevStatus = (records[idx].status || '').toUpperCase();
+    const perluRefund = prevStatus === 'LUNAS' || prevStatus === 'BATAL_PENDING_REFUND';
     const now = Math.floor(Date.now() / 1000);
-    records[idx].status = 'BATAL_PENDING_REFUND';
-    records[idx].waktuBatal = String(now);
+    if (perluRefund) {
+        records[idx].status = 'BATAL_PENDING_REFUND';
+        if (prevStatus !== 'BATAL_PENDING_REFUND' || !records[idx].waktuBatal) {
+            records[idx].waktuBatal = String(now);
+        }
+    } else {
+        records[idx].status = 'BATAL';
+        records[idx].waktuBatal = '';
+    }
     simpanDataCsv(records);
-    return { success: true, anggota: records[idx], waktuBatal: now };
+    return {
+        success: true,
+        anggota: records[idx],
+        perluRefund,
+        waktuBatal: perluRefund ? Number(records[idx].waktuBatal) : null
+    };
 }
 
 async function eksekusiRefund(sock, namaTarget) {
@@ -159,6 +216,13 @@ async function eksekusiRefund(sock, namaTarget) {
     const idx = records.findIndex(r => r.nama.toLowerCase() === namaTarget.trim().toLowerCase());
     if (idx === -1) return { success: false, error: 'Nama ' + namaTarget + ' tidak ditemukan di CSV.' };
     const anggota = records[idx];
+    const status = (anggota.status || '').toUpperCase();
+    if (status === 'REFUNDED') {
+        return { success: false, error: anggota.nama + ' sudah pernah di-refund.' };
+    }
+    if (status !== 'BATAL_PENDING_REFUND' && status !== 'LUNAS') {
+        return { success: false, error: 'Tidak dapat refund: status ' + anggota.nama + ' adalah ' + status + ' (belum bayar).' };
+    }
     const batas = Number(process.env.REFUND_DEADLINE_HOURS) || 72;
     const now = Math.floor(Date.now() / 1000);
     if (anggota.waktuBatal && ((now - Number(anggota.waktuBatal)) / 3600) > batas) {
@@ -182,4 +246,4 @@ async function prosesPerintahLunas(sock, msg, namaTarget) {
     return res;
 }
 
-module.exports = { bacaDataCsv, cekStatusLunas, filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, eksekusiRefund };
+module.exports = { bacaDataCsv, simpanDataCsv, cekStatusLunas, filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, kirimJapriPembatalan, eksekusiRefund };
