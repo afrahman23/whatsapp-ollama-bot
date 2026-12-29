@@ -246,6 +246,28 @@ docker compose down
 ollama stop qwen3:8b
 ```
 
+### Ganti Model Ollama (mis. `qwen3:8b` → `deepseek-r1:7b`)
+
+`OLLAMA_MODEL` hanya dibaca saat startup. Setelah mengubah `.env` (atau memilih model di Panel 1), restart container dan hentikan model lama:
+
+```bash
+# 1. Restart bot agar membaca OLLAMA_MODEL terbaru dari .env, lalu lepas model lama
+docker restart wa-group-bot && ollama stop qwen3:8b
+
+# 2. Pastikan container berjalan
+docker ps
+
+# 3. Kirim 1 pesan list tes di grup, lalu cek model aktif di GPU
+ollama ps
+```
+
+Contoh output setelah ada pesan list masuk *(kosong sebelum inferensi pertama adalah normal)*:
+
+```text
+NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
+deepseek-r1:7b    755ced02ce7b    4.3 GB    100% GPU     4096       llamacpp    4 minutes from now
+```
+
 ## Opsi Publikasi ke CelestialDocs
 
 Untuk menampilkan panduan ini dengan antarmuka dokumentasi bergaya modern seperti [CelestialDocs](https://celestialdocs.hyperoot.dev/):

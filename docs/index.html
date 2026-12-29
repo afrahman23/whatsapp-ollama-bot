@@ -961,6 +961,23 @@ docker compose down
 # Hentikan model Ollama untuk melepas RAM/GPU
 ollama stop qwen3:8b</code></pre>
         </div>
+
+        <h3>Ganti Model Ollama (mis. <code>qwen3:8b</code> → <code>deepseek-r1:7b</code>)</h3>
+        <p><code>OLLAMA_MODEL</code> dibaca saat startup, jadi setelah mengubah <code>.env</code> (atau memilih model di Panel 1), restart container dan hentikan model lama agar RAM/GPU langsung lepas:</p>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code># 1. Restart bot agar membaca OLLAMA_MODEL terbaru dari .env, lalu lepas model lama
+docker restart wa-group-bot &amp;&amp; ollama stop qwen3:8b
+
+# 2. Pastikan container berjalan
+docker ps
+
+# 3. Kirim 1 pesan list tes di grup, lalu cek model aktif di GPU
+ollama ps
+# NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL
+# deepseek-r1:7b    755ced02ce7b    4.3 GB    100% GPU     4096       llamacpp    4 minutes from now</code></pre>
+        </div>
+        <p><small>Catatan: sebelum ada pesan list baru masuk, output <code>ollama ps</code> akan kosong — model baru dimuat saat inferensi pertama berjalan.</small></p>
       </section>
 
       <footer class="doc-footer">
