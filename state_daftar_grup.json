@@ -21,7 +21,20 @@
       "tag": "#futsal 1",
       "title": "Event '#futsal 1, tanggal 27 Desember 2026'",
       "header": "Event '#futsal 1, tanggal 27 Desember 2026'",
-      "entries": []
+      "entries": [
+        {
+          "name": "Trump",
+          "timestamp": 1798527739
+        },
+        {
+          "name": "Xi Jinping",
+          "timestamp": 1798531149
+        },
+        {
+          "name": "Macron",
+          "timestamp": 1798531149
+        }
+      ]
     }
   }
 }

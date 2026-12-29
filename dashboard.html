@@ -370,6 +370,22 @@
                 </div>
             </div>
         </div>
+        <div class="event-box" style="margin-top:0.9rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <label for="blankTemplateInput" style="margin:0;">📝 Form Teks Broadcast — List Pendaftaran Kosong <span id="blankTemplateBadge" class="badge" style="margin-left:6px;">Default</span></label>
+                <small id="blankTemplateTagHint" style="color:#64748b;"></small>
+            </div>
+            <textarea id="blankTemplateInput" rows="9" spellcheck="false" oninput="onBlankTemplateInput()" style="width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12.5px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;resize:vertical;"></textarea>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                <button class="grn" type="button" onclick="simpanBlankTemplate()">💾 Simpan Teks (.json)</button>
+                <button class="sec" type="button" onclick="resetBlankTemplate()">↩️ Reset Default</button>
+                <small id="blankTemplateUnsaved" style="display:none;color:#d97706;font-weight:600;">*Perubahan belum disimpan</small>
+            </div>
+            <details style="margin-top:0.75rem;">
+                <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:#475569;">👀 Lihat preview teks list pendaftaran kosong</summary>
+                <pre id="blankListPreviewBox" style="height:auto;max-height:220px;margin-top:6px;">Memuat preview...</pre>
+            </details>
+        </div>
         <div class="event-controls" style="margin-top:0.9rem;">
             <div class="event-box">
                 <label for="operatorWaInput">🧪 Testing — Kirim List Kosong ke Nomor Operator WA</label>
@@ -387,10 +403,6 @@
                 <button id="btnApproveSendGroup" class="amb" type="button" onclick="kirimListKosongGrupApproved()" disabled>✅ Approved &amp; Kirim ke Grup</button>
             </div>
         </div>
-        <details style="margin-top:0.8rem;">
-            <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:#475569;">👀 Lihat preview teks list pendaftaran kosong</summary>
-            <pre id="blankListPreviewBox" style="height:auto;max-height:190px;margin-top:6px;">Memuat preview...</pre>
-        </details>
     </div>
 
     <div class="card card-full">
@@ -497,6 +509,82 @@
 let currentModel = 'qwen3:8b';
 let activeResetGroupId = '';
 let currentMembers = [];
+let blankTemplateKey = '';
+let blankTemplateSavedText = '';
+let blankTemplateDirty = false;
+
+function syncBlankTemplateUi(text, isCustom, key, activeEvent) {
+    const badge = document.getElementById('blankTemplateBadge');
+    const hint = document.getElementById('blankTemplateTagHint');
+    const input = document.getElementById('blankTemplateInput');
+    const preview = document.getElementById('blankListPreviewBox');
+    const unsaved = document.getElementById('blankTemplateUnsaved');
+
+    if (badge) {
+        badge.textContent = isCustom ? 'Custom (.json)' : 'Default';
+        badge.className = 'badge ' + (isCustom ? 'info' : '');
+    }
+    if (hint) {
+        hint.textContent = (activeEvent && activeEvent.valid)
+            ? `Wajib memuat tag: ${activeEvent.displayTag}`
+            : '';
+    }
+    const keyChanged = key && key !== blankTemplateKey;
+    blankTemplateKey = key || blankTemplateKey;
+    blankTemplateSavedText = text || '';
+    if (input && (!blankTemplateDirty || keyChanged)) {
+        input.value = blankTemplateSavedText;
+        blankTemplateDirty = false;
+    }
+    if (preview && input) {
+        preview.textContent = input.value;
+    }
+    if (unsaved) {
+        unsaved.style.display = blankTemplateDirty ? 'inline' : 'none';
+    }
+}
+
+function onBlankTemplateInput() {
+    const input = document.getElementById('blankTemplateInput');
+    const preview = document.getElementById('blankListPreviewBox');
+    const unsaved = document.getElementById('blankTemplateUnsaved');
+    if (preview) preview.textContent = input.value;
+    blankTemplateDirty = input.value.trimEnd() !== blankTemplateSavedText.trimEnd();
+    if (unsaved) unsaved.style.display = blankTemplateDirty ? 'inline' : 'none';
+}
+
+async function simpanBlankTemplate() {
+    const text = document.getElementById('blankTemplateInput').value;
+    try {
+        const r = await fetch('/api/save-blank-template', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text })
+        });
+        const d = await r.json();
+        showMsg(d.msg, !d.ok);
+        if (d.ok) {
+            blankTemplateDirty = false;
+            await loadState();
+        }
+    } catch (e) {
+        showMsg('❌ Gagal menyimpan teks broadcast: ' + e.message, true);
+    }
+}
+
+async function resetBlankTemplate() {
+    if (!confirm('↩️ Reset teks broadcast ke format default (#tag event)?')) return;
+    try {
+        const r = await fetch('/api/reset-blank-template', { method: 'POST' });
+        const d = await r.json();
+        showMsg(d.msg, !d.ok);
+        if (d.ok) {
+            blankTemplateDirty = false;
+            await loadState();
+        }
+    } catch (e) {
+        showMsg('❌ Gagal reset teks broadcast: ' + e.message, true);
+    }
+}
 
 function escAttr(v) {
     return String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -686,6 +774,10 @@ function toggleTombolApproved() {
 }
 
 async function kirimListKosongOperator() {
+    if (blankTemplateDirty) {
+        showMsg('⚠️ Ada perubahan teks yang belum disimpan. Klik "💾 Simpan Teks (.json)" dulu sebelum uji kirim.', true);
+        return;
+    }
     const operatorPhone = document.getElementById('operatorWaInput').value.trim();
     if (!operatorPhone) {
         showMsg('⚠️ Isi nomor WA operator terlebih dahulu (contoh: 08119988105).', true);
@@ -704,6 +796,10 @@ async function kirimListKosongOperator() {
 }
 
 async function kirimListKosongGrupApproved() {
+    if (blankTemplateDirty) {
+        showMsg('⚠️ Ada perubahan teks yang belum disimpan. Klik "💾 Simpan Teks (.json)" dulu sebelum kirim ke grup.', true);
+        return;
+    }
     const checked = document.getElementById('chkSendBlankList').checked;
     if (!checked) {
         showMsg('⚠️ Centang kotak persetujuan terlebih dahulu.', true);
@@ -901,7 +997,7 @@ async function loadState() {
     currentModel = s.activeModel;
     document.getElementById('envEditor').value = s.envContent;
     renderEventPanel(s.activeEvent, s.eventFiles);
-    document.getElementById('blankListPreviewBox').textContent = s.activeBlankListPreview || '';
+    syncBlankTemplateUi(s.activeBlankListPreview || '', Boolean(s.activeBlankListIsCustom), s.activeBlankListKey || '', s.activeEvent);
     const opInput = document.getElementById('operatorWaInput');
     if (opInput && !opInput.value && s.operatorPhone) opInput.value = s.operatorPhone;
     document.getElementById('stateBox').textContent = s.stateJson;

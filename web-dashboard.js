@@ -24,6 +24,7 @@ const STATE_PATH = path.resolve(__dirname, process.env.STATE_FILE || './state_da
 const GROUPS_PATH = path.join(__dirname, 'groups_cache.json');
 const CMD_QUEUE_FILE = path.join(__dirname, 'command_queue.json');
 const RESTART_SIGNAL = path.join(__dirname, '.restart_bot');
+const TEMPLATES_PATH = path.join(DATA_DIR, 'blank_list_templates.json');
 
 app.use(express.json({ limit: '5mb' }));
 ensureDataDir();
@@ -122,15 +123,36 @@ function getDefaultOperatorPhone() {
     return admins.split(',')[0]?.trim() || '';
 }
 
+function getEventTemplateKey(cfg) {
+    return (cfg && cfg.eventCode) || path.basename((cfg && cfg.csvPath) || 'pembayaran.csv');
+}
+
+function readBlankTemplates() {
+    if (!fs.existsSync(TEMPLATES_PATH)) return {};
+    try {
+        const d = JSON.parse(fs.readFileSync(TEMPLATES_PATH, 'utf8'));
+        return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+    } catch { return {}; }
+}
+
 function buildActiveBlankList() {
     const cfg = getActiveEventConfig();
     const members = bacaDataCsv();
     const slotCount = members.length > 0 ? members.length : 5;
     const fallbackLabel = path.basename(cfg.csvPath || 'pembayaran.csv');
+    const defaultText = buildBlankRegistrationList(cfg, fallbackLabel, slotCount);
+    const templateKey = getEventTemplateKey(cfg);
+    const templates = readBlankTemplates();
+    const saved = typeof templates[templateKey] === 'string' && templates[templateKey].trim()
+        ? templates[templateKey]
+        : null;
     return {
         cfg,
+        templateKey,
         slotCount,
-        text: buildBlankRegistrationList(cfg, fallbackLabel, slotCount)
+        defaultText,
+        isCustom: Boolean(saved),
+        text: saved || defaultText
     };
 }
 
@@ -184,6 +206,9 @@ app.get('/api/state', async (req, res) => {
         operatorPhone: getDefaultOperatorPhone(),
         activeEvent,
         activeBlankListPreview: blankInfo.text,
+        activeBlankListDefault: blankInfo.defaultText,
+        activeBlankListIsCustom: blankInfo.isCustom,
+        activeBlankListKey: blankInfo.templateKey,
         eventFiles,
         members: bacaDataCsv(),
         envContent,
@@ -265,6 +290,57 @@ app.post('/api/upload-event', (req, res) => {
         activeEvent: getActiveEventConfig(),
         eventFiles: listAvailableEventFiles(),
         msg: `✅ File "${safeName}" berhasil diupload${activate ? ' & diaktifkan' : ''}${preview}.${infoKirim}`
+    });
+});
+
+app.post('/api/save-blank-template', (req, res) => {
+    const rawText = typeof req.body.text === 'string' ? req.body.text.replace(/\r\n/g, '\n').trimEnd() : '';
+    if (!rawText.trim()) {
+        return res.status(400).json({ ok: false, msg: '⚠️ Teks list pendaftaran kosong tidak boleh kosong.' });
+    }
+    const info = buildActiveBlankList();
+    const cfg = info.cfg;
+    if (cfg && cfg.valid) {
+        const lower = rawText.toLowerCase();
+        const hasTag = (cfg.displayTag && lower.includes(cfg.displayTag.toLowerCase()))
+            || (cfg.baseTag && lower.includes(cfg.baseTag.toLowerCase()));
+        if (!hasTag) {
+            return res.status(400).json({
+                ok: false,
+                msg: `⚠️ Teks wajib tetap memuat #tag event (${cfg.displayTag || cfg.baseTag}) agar bot bisa mendeteksi list di grup.`
+            });
+        }
+    }
+    ensureDataDir();
+    const templates = readBlankTemplates();
+    templates[info.templateKey] = rawText;
+    writeJsonSafe(TEMPLATES_PATH, templates);
+    res.json({
+        ok: true,
+        templateKey: info.templateKey,
+        isCustom: true,
+        text: rawText,
+        defaultText: info.defaultText,
+        msg: `✅ Teks broadcast disimpan ke data_pembayaran/blank_list_templates.json (${info.templateKey})!`
+    });
+});
+
+app.post('/api/reset-blank-template', (req, res) => {
+    const info = buildActiveBlankList();
+    const templates = readBlankTemplates();
+    const existed = Object.prototype.hasOwnProperty.call(templates, info.templateKey);
+    if (existed) {
+        delete templates[info.templateKey];
+        ensureDataDir();
+        writeJsonSafe(TEMPLATES_PATH, templates);
+    }
+    res.json({
+        ok: true,
+        templateKey: info.templateKey,
+        isCustom: false,
+        text: info.defaultText,
+        defaultText: info.defaultText,
+        msg: `↩️ Teks broadcast "${info.templateKey}" direset ke format default (#tag event).`
     });
 });
 
