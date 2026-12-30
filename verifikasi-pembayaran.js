@@ -267,10 +267,18 @@ function buatTeksPembatalan(a, perluRefund) {
 
 async function kirimJapriPembatalan(sock, anggota, perluRefund) {
     const no = normWa(anggota.noWa);
-    if (sock && no.length >= 10) {
-        try {
-            await sock.sendMessage(no + '@s.whatsapp.net', { text: buatTeksPembatalan(anggota, perluRefund) });
-        } catch {}
+    if (!sock) {
+        return { sent: false, detail: 'japri gagal: socket WA tidak aktif' };
+    }
+    if (no.length < 10) {
+        return { sent: false, detail: 'japri dilewati: no_wa kosong/tidak valid' };
+    }
+    const targetJid = no + '@s.whatsapp.net';
+    try {
+        await sock.sendMessage(targetJid, { text: buatTeksPembatalan(anggota, perluRefund) });
+        return { sent: true, targetJid, detail: 'japri terkirim → ' + targetJid };
+    } catch (e) {
+        return { sent: false, targetJid, detail: 'japri gagal → ' + targetJid + ' (' + (e && e.message ? e.message : 'unknown error') + ')' };
     }
 }
 

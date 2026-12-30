@@ -289,7 +289,7 @@ async function prosesPerintahDashboard(sock, cmd) {
             tulisLog(`❌ [DASHBOARD /hapus] ${hasil.error}`);
             return;
         }
-        await kirimJapriPembatalan(sock, hasil.anggota, hasil.perluRefund);
+        const dmHasil = await kirimJapriPembatalan(sock, hasil.anggota, hasil.perluRefund);
         const { removed, updatedTaggedLists } = TARGET_GROUP_ID
             ? hapusNamaDariState(TARGET_GROUP_ID, hasil.anggota.nama)
             : { removed: false, updatedTaggedLists: [] };
@@ -302,7 +302,7 @@ async function prosesPerintahDashboard(sock, cmd) {
             }
         }
         const statusLabel = hasil.perluRefund ? 'BATAL_PENDING_REFUND' : 'BATAL (tanpa refund)';
-        tulisLog(`🗑️ [DASHBOARD /hapus] ${hasil.anggota.nama} ditandai ${statusLabel} (japri terkirim, dihapus dari list: ${removed}).`);
+        tulisLog(`🗑️ [DASHBOARD /hapus] ${hasil.anggota.nama} ditandai ${statusLabel} (${dmHasil.detail}, dihapus dari list: ${removed}).`);
         return;
     }
 
