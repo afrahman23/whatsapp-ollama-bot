@@ -364,6 +364,47 @@ services:
 [2026-12-26 16:08:35] 📋 [GRUP] Sinkronisasi selesai: 1 grup disimpan ke groups_cache.json
 ```
 
+#### Contoh Notifikasi Japri & Invoice Sample (`/lunas`)
+
+Pesan japri saat status pembayaran bukan `LUNAS` (tanpa pengulangan tag event):
+
+```text
+Halo, pendaftaran Mahatir pada Event '#futsal 1, tanggal 27 Desember 2026' belum dapat diproses karena status pembayaran saat ini: BATAL_PENDING_REFUND.
+```
+
+Contoh invoice japri otomatis saat status diubah ke **`/lunas`**:
+
+````text
+*SISTEM LAPORAN KEUANGAN*
+```INFORMASI PEMBAYARAN```
+==========================
+
+Terima kasih, transaksi pembayaran anda telah kami terima, dengan rincian sebagai berikut:
+
+*Anngota:*
+No      : A6
+Nama  : Pedro Sanchez
+Kelas   : Kluster 2
+
+*Transaksi:*
+Nomor  Inv. : ```XX112```
+Tanggal : ```29-12-2026```
+Metode : ```TRANSFER```
+Operator : ```Administrator```
+
+*Rincian Pembayaran:*
+• IURAN 2026/2027(DESEMBER) Rp150.000
+----------------------------------
+*Total Pembayaran: Rp150.000*
+
+*Informasi Hubungi:*
+☎️ Admin 1: ```08xxx1xx```
+☎️ Admin 2: ```08xxx2xx```
+
+Hormat kami,
+```Pengurus```
+````
+
 #### To-Do Ringkas End User (Prasyarat: Ollama, `qwen3:8b`, & OrbStack Sudah Terinstal)
 
 1. **Pastikan Ollama aktif** di MacBook (`http://localhost:11434`) dengan model `qwen3:8b` sudah terunduh (`ollama list`).

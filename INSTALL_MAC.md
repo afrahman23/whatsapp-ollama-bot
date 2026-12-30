@@ -213,6 +213,86 @@ Gunakan dashboard `http://localhost:3000/` dari atas ke bawah:
 
 ---
 
+## Fitur Penjaga Grup (Timestamp, Typo & Validasi Data)
+
+Bot menjaga daftar hadir di grup target berdasarkan data resmi CSV dan *timestamp* WhatsApp. Status pembayaran & penolakan dikirim **japri** (tidak di-broadcast ke grup agar privasi anggota terjaga):
+
+| Skenario Input di Grup | Tindakan di Grup (Bersih) | Notifikasi Japri |
+| :--- | :--- | :--- |
+| **Typo huruf / nama pendek unik** (`6. Jong` → `Jong un`, `LUNAS`) | Dinormalisasi ke `6. Jong un` (tanpa duplikat) | *Tidak ada teguran belum bayar* |
+| **Nama terlewat saat copas** (`Prabowo` hilang) | Dikembalikan otomatis ke `6. Prabowo` sesuai *timestamp* | *Tidak ada* |
+| **Salah urutan & huruf kecil** (`3. prabowo`) | Dikembalikan ke urutan asli `6. Prabowo` + kapitalisasi rapi | *Tidak ada* |
+| **Status bukan `LUNAS`** (`mahatir` / `Netanyahu` / `Prabowo` refunded) | Dihapus dari list grup (tanpa menyebut alasan di grup) | Pesan tegas sesuai status: `BATAL_PENDING_REFUND`, `BELUM`, atau `REFUNDED` |
+| **Ambigu (≥2 cocok) / tidak ada di CSV** | Tidak dimasukkan ke list resmi | Diminta tulis nama lengkap sesuai data resmi |
+
+### Contoh Hasil Uji Nyata (`30/12/2026`)
+
+```text
+# Input menyelip + typo huruf kecil (10.08.58)
+1. Trump
+2. Xi Jinping
+3. prabowo
+4. Macron
+5. Pedro Sanchez
+6. Jong un
+
+# Balasan otomatis bot (10.09.23) — urutan & kapitalisasi terkoreksi
+Event '#futsal 1, tanggal 27 Desember 2026'
+1. Trump
+2. Xi Jinping
+3. Macron
+4. Pedro Sanchez
+5. Jong un
+6. Prabowo
+```
+
+Pesan japri (tegas sesuai status CSV):
+
+```text
+Halo, pendaftaran Mahatir pada Event '#futsal 1, tanggal 27 Desember 2026' belum dapat diproses karena status pembayaran saat ini: BATAL_PENDING_REFUND.
+
+Halo, pendaftaran Netanyahu pada Event '#futsal 1, tanggal 27 Desember 2026' belum dapat diproses karena status pembayaran saat ini: BELUM.
+
+Halo, pendaftaran Prabowo pada Event '#futsal 1, tanggal 27 Desember 2026' belum dapat diproses karena status pembayaran saat ini: REFUNDED.
+```
+
+Contoh invoice japri otomatis saat status diubah ke **`/lunas`**:
+
+````text
+*SISTEM LAPORAN KEUANGAN*
+```INFORMASI PEMBAYARAN```
+==========================
+
+Terima kasih, transaksi pembayaran anda telah kami terima, dengan rincian sebagai berikut:
+
+*Anngota:*
+No      : A6
+Nama  : Pedro Sanchez
+Kelas   : Kluster 2
+
+*Transaksi:*
+Nomor  Inv. : ```XX112```
+Tanggal : ```29-12-2026```
+Metode : ```TRANSFER```
+Operator : ```Administrator```
+
+*Rincian Pembayaran:*
+• IURAN 2026/2027(DESEMBER) Rp150.000
+----------------------------------
+*Total Pembayaran: Rp150.000*
+
+*Informasi Hubungi:*
+☎️ Admin 1: ```08xxx1xx```
+☎️ Admin 2: ```08xxx2xx```
+
+Hormat kami,
+```Pengurus```
+````
+
+> Aturan pencocokan bersifat ketat: nama pendek minimal 3 karakter hanya dicocokkan otomatis jika unik (1 orang di CSV). Peserta non-`LUNAS` otomatis dibersihkan dari `state_daftar_grup.json`.
+
+---
+
 ## Checklist Screenshot Dashboard (`images/`)
 
 Simpan tangkapan layar Mac (`Cmd + Shift + 4`) di folder `images/` dengan nama berikut agar dokumentasi visual lengkap:

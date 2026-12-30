@@ -702,6 +702,7 @@
         <a class="sidebar-link" href="#panel-3">Panel 3: Grup WA Bot</a>
         <a class="sidebar-link" href="#panel-4">Panel 4: Event &amp; Approved</a>
         <a class="sidebar-link" href="#panel-5">Panel 5: Kontrol Anggota</a>
+        <a class="sidebar-link" href="#group-guard">Fitur Penjaga Grup</a>
         <a class="sidebar-link" href="#wa-preview">Contoh Hasil Chat WA</a>
       </div>
       <div class="sidebar-group">
@@ -920,6 +921,109 @@ docker compose up -d --build</code></pre>
         </figure>
       </section>
 
+      <section id="group-guard">
+        <h2>Fitur Penjaga Grup (Timestamp, Typo &amp; Validasi Data)</h2>
+        <p>Bot bertindak sebagai penjaga daftar hadir di grup target berdasarkan data resmi CSV dan <em>timestamp</em> WhatsApp. Penolakan atau status pembayaran dikirim <strong>japri</strong> (tidak di-broadcast ke grup agar privasi anggota terjaga).</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Skenario Input di Grup</th><th>Tindakan di Grup (Bersih)</th><th>Notifikasi Japri</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Typo huruf / nama pendek unik</strong><br><code>6. Jong</code> → CSV: <code>Jong un</code> (<code>LUNAS</code>)</td>
+                <td>Otomatis dinormalisasi ke <code>6. Jong un</code> (tanpa duplikat)</td>
+                <td><em>Tidak ada teguran belum bayar</em></td>
+              </tr>
+              <tr>
+                <td><strong>Nama terlewat saat copas</strong><br><code>Prabowo</code> hilang dari list</td>
+                <td>Dikembalikan otomatis ke <code>6. Prabowo</code> sesuai <em>timestamp</em></td>
+                <td><em>Tidak ada</em></td>
+              </tr>
+              <tr>
+                <td><strong>Salah urutan &amp; huruf kecil</strong><br><code>3. prabowo</code> menyelip ke nomor 3</td>
+                <td>Dikembalikan ke urutan asli <code>6. Prabowo</code> + kapitalisasi rapi</td>
+                <td><em>Tidak ada</em></td>
+              </tr>
+              <tr>
+                <td><strong>Status belum <code>LUNAS</code></strong><br><code>7. mahatir</code> / <code>7. Netanyahu</code> / <code>Prabowo</code> (<code>REFUNDED</code>)</td>
+                <td>Dihapus dari list grup (tanpa menyebut alasan di grup)</td>
+                <td>Pesan tegas sesuai status: <code>BATAL_PENDING_REFUND</code>, <code>BELUM</code>, atau <code>REFUNDED</code></td>
+              </tr>
+              <tr>
+                <td><strong>Nama ambigu / tidak ada di CSV</strong><br>≥2 kandidat cocok atau tidak terdaftar</td>
+                <td>Tidak dimasukkan ke list resmi</td>
+                <td>Diminta menulis nama lengkap sesuai data resmi (tanpa menuduh belum bayar)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Contoh Hasil Uji Nyata (<code>30/12/2026</code>)</h3>
+        <div class="code-wrap">
+          <div class="code-hdr"><span>text — Grup WhatsApp (bersih &amp; urut timestamp)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code># Input menyelip + typo huruf kecil (10.08.58)
+1. Trump
+2. Xi Jinping
+3. prabowo
+4. Macron
+5. Pedro Sanchez
+6. Jong un
+
+# Balasan otomatis bot (10.09.23) — urutan &amp; kapitalisasi terkoreksi
+Event '#futsal 1, tanggal 27 Desember 2026'
+1. Trump
+2. Xi Jinping
+3. Macron
+4. Pedro Sanchez
+5. Jong un
+6. Prabowo</code></pre>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-hdr"><span>text — Pesan Japri (status pembayaran tegas)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>Halo, pendaftaran Mahatir pada Event '#futsal 1, tanggal 27 Desember 2026' belum dapat diproses karena status pembayaran saat ini: BATAL_PENDING_REFUND.
+
+Halo, pendaftaran Netanyahu pada Event '#futsal 1, tanggal 27 Desember 2026' belum dapat diproses karena status pembayaran saat ini: BELUM.
+
+Halo, pendaftaran Prabowo pada Event '#futsal 1, tanggal 27 Desember 2026' belum dapat diproses karena status pembayaran saat ini: REFUNDED.</code></pre>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-hdr"><span>text — Contoh Invoice Japri (/lunas)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>*SISTEM LAPORAN KEUANGAN*
+```INFORMASI PEMBAYARAN```
+==========================
+
+Terima kasih, transaksi pembayaran anda telah kami terima, dengan rincian sebagai berikut:
+
+*Anngota:*
+No      : A6
+Nama  : Pedro Sanchez
+Kelas   : Kluster 2
+
+*Transaksi:*
+Nomor  Inv. : ```XX112```
+Tanggal : ```29-12-2026```
+Metode : ```TRANSFER```
+Operator : ```Administrator```
+
+*Rincian Pembayaran:*
+• IURAN 2026/2027(DESEMBER) Rp150.000
+----------------------------------
+*Total Pembayaran: Rp150.000*
+
+*Informasi Hubungi:*
+☎️ Admin 1: ```08xxx1xx```
+☎️ Admin 2: ```08xxx2xx```
+
+Hormat kami,
+```Pengurus```</code></pre>
+        </div>
+        <p><small>Aturan pencocokan data bersifat ketat: nama pendek minimal 3 karakter hanya dicocokkan otomatis jika unik (1 orang di CSV). Peserta dengan status selain <code>LUNAS</code> otomatis dibersihkan dari <code>state_daftar_grup.json</code>.</small></p>
+      </section>
+
       <section id="env-ref">
         <h2>Referensi Variabel <code>.env</code> Utama</h2>
         <div class="table-wrap">
@@ -999,6 +1103,7 @@ ollama ps
       <a href="#panel-3" class="sub">Panel 3: Grup WA Bot</a>
       <a href="#panel-4" class="sub">Panel 4: Event &amp; Approved</a>
       <a href="#panel-5" class="sub">Panel 5: Kontrol Anggota</a>
+      <a href="#group-guard">Fitur Penjaga Grup</a>
       <a href="#wa-preview" class="sub">Contoh Hasil Chat WA</a>
       <a href="#env-ref">Referensi .env</a>
       <a href="#maintenance">Perawatan Layanan</a>
@@ -1030,6 +1135,7 @@ ollama ps
       { id: "panel-3", title: "Panel 3: Auto-Deteksi Grup WA Bot", desc: "Gambar dash3.png — Deteksi Grup ID, status Admin ✅" },
       { id: "panel-4", title: "Panel 4: Event, Test & Approved", desc: "Gambar dash4a.png & dash4b.png — YYYYMMDD_event#ke" },
       { id: "panel-5", title: "Panel 5: Kontrol Anggota", desc: "Gambar dash5.png — /lunas, /hapus, /refund 3x24 jam" },
+      { id: "group-guard", title: "Fitur Penjaga Grup", desc: "Auto-koreksi timestamp, typo, normalisasi nama, dan japri status CSV" },
       { id: "wa-preview", title: "Contoh Hasil Chat WhatsApp", desc: "Gambar wa-chat.jpg — balasan bot qwen3:8b" },
       { id: "env-ref", title: "Referensi Variabel .env", desc: "OLLAMA_HOST, TARGET_GROUP_ID, ACTIVE_EVENT, OPERATOR_WA" },
       { id: "maintenance", title: "Menghentikan & Merawat Layanan", desc: "docker compose down, ollama stop qwen3:8b, reset event" }

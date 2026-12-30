@@ -98,41 +98,40 @@ function simpanDataCsv(records) {
     fs.writeFileSync(csvFile, [header, ...rows].join('\n') + '\n');
 }
 
-function cekStatusLunas(nama) {
-    const f = bacaDataCsv().find(r => r.nama.toLowerCase() === nama.trim().toLowerCase());
-    return Boolean(f && f.status.toUpperCase() === 'LUNAS');
+function normalisasiNama(val) {
+    return String(val || '').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-async function filterDanJapriBelumBayar(sock, msg, judulList, names) {
-    const records = bacaDataCsv();
-    const namaLolos = [], namaDitolak = [], dmLogs = [];
-    const perTarget = new Map();
-    const fallbackSender = msg.key.participantAlt || msg.key.participant || msg.participant;
+function cariAnggotaCsv(namaInput, records) {
+    const q = normalisasiNama(namaInput);
+    if (!q) return { match: null, type: 'not_found', candidates: [] };
+    const list = records || bacaDataCsv();
 
-    for (const raw of names) {
-        const n = raw.trim();
-        if (!n) continue;
-        const rec = records.find(r => r.nama.toLowerCase() === n.toLowerCase());
-        if (rec && rec.status.toUpperCase() === 'LUNAS') {
-            namaLolos.push(n);
-            continue;
-        }
-        namaDitolak.push(n);
-        const no = rec ? normWa(rec.noWa) : '';
-        const csvJid = no.length >= 10 ? no + '@s.whatsapp.net' : '';
-        const targets = [];
-        if (csvJid) targets.push(csvJid);
-        if (fallbackSender && (!csvJid || (fallbackSender.endsWith('@s.whatsapp.net') && fallbackSender !== csvJid))) {
-            targets.push(fallbackSender);
-        }
-        for (const t of targets) {
-            if (!perTarget.has(t)) perTarget.set(t, []);
-            perTarget.get(t).push(n);
-        }
+    // 1. Cocok persis (case-insensitive, spasi dinormalisasi)
+    const exact = list.find(r => normalisasiNama(r.nama) === q);
+    if (exact) return { match: exact, type: 'exact', candidates: [exact] };
+
+    // 2. Cocok nama pendek/sebagian kata (minimal 3 karakter & harus unik = 1 orang)
+    if (q.length >= 3) {
+        const hits = list.filter(r => {
+            const full = normalisasiNama(r.nama);
+            const words = full.split(' ');
+            return full.startsWith(q + ' ') || words.includes(q);
+        });
+        if (hits.length === 1) return { match: hits[0], type: 'partial', candidates: hits };
+        if (hits.length > 1) return { match: null, type: 'ambiguous', candidates: hits };
     }
 
-    for (const [targetJid, listNama] of perTarget.entries()) {
-        const teks = 'Halo, terkait pendaftaran *' + listNama.join(', ') + '* pada *' + judulList + '*:\n\nMohon maaf belum dapat terdaftar sebelum menyelesaikan pembayaran. Terima kasih.';
+    return { match: null, type: 'not_found', candidates: [] };
+}
+
+function cekStatusLunas(nama) {
+    const res = cariAnggotaCsv(nama, bacaDataCsv());
+    return Boolean(res.match && res.type === 'exact' && res.match.status.toUpperCase() === 'LUNAS');
+}
+
+async function kirimDmDenganLog(sock, targets, fallbackSender, teks, dmLogs) {
+    for (const targetJid of targets) {
         try {
             await sock.sendMessage(targetJid, { text: teks });
             dmLogs.push(`DM terkirim → ${targetJid}`);
@@ -148,7 +147,78 @@ async function filterDanJapriBelumBayar(sock, msg, judulList, names) {
             }
         }
     }
-    return { namaLolos, namaDitolak, dmLogs };
+}
+
+function kumpulkanTargetDm(rec, fallbackSender) {
+    const no = rec ? normWa(rec.noWa) : '';
+    const csvJid = no.length >= 10 ? no + '@s.whatsapp.net' : '';
+    const targets = [];
+    if (csvJid) targets.push(csvJid);
+    if (fallbackSender && (!csvJid || (fallbackSender.endsWith('@s.whatsapp.net') && fallbackSender !== csvJid))) {
+        targets.push(fallbackSender);
+    }
+    return targets;
+}
+
+async function filterDanJapriBelumBayar(sock, msg, judulList, names, existingSet = new Set()) {
+    const records = bacaDataCsv();
+    const namaLolos = [];
+    const namaDitolak = [];
+    const sudahTerdaftar = [];
+    const normalisasiLogs = [];
+    const dmLogs = [];
+    const fallbackSender = msg.key.participantAlt || msg.key.participant || msg.participant;
+
+    const alasanLog = [];
+
+    for (const raw of names) {
+        const n = raw.trim();
+        if (!n) continue;
+
+        const lookup = cariAnggotaCsv(n, records);
+
+        if (lookup.match) {
+            const rec = lookup.match;
+            const status = (rec.status || 'BELUM').toUpperCase();
+            const canonical = rec.nama;
+
+            if (status === 'LUNAS') {
+                if (existingSet.has(canonical.toLowerCase())) {
+                    sudahTerdaftar.push(lookup.type === 'partial' ? `${n} → ${canonical}` : canonical);
+                    normalisasiLogs.push(`${n} → ${canonical} (sudah terdaftar)`);
+                } else {
+                    namaLolos.push(canonical);
+                    if (lookup.type === 'partial') normalisasiLogs.push(`${n} → ${canonical}`);
+                }
+                continue;
+            }
+
+            namaDitolak.push(canonical);
+            alasanLog.push(`${canonical} (status: ${status})`);
+            const targets = kumpulkanTargetDm(rec, fallbackSender);
+            const teks = 'Halo, pendaftaran *' + canonical + '* pada *' + judulList + '* belum dapat diproses karena status pembayaran saat ini: *' + status + '*.\n\nSilakan selesaikan pembayaran sesuai data resmi terlebih dahulu. Terima kasih.';
+            await kirimDmDenganLog(sock, targets, fallbackSender, teks, dmLogs);
+            continue;
+        }
+
+        if (lookup.type === 'ambiguous') {
+            const daftarKandidat = lookup.candidates.map(c => c.nama).join(', ');
+            namaDitolak.push(n);
+            alasanLog.push(`${n} (ambigu: ${daftarKandidat})`);
+            const targets = fallbackSender ? [fallbackSender] : [];
+            const teks = 'Halo, nama *' + n + '* pada *' + judulList + '* cocok dengan beberapa data peserta: *' + daftarKandidat + '*.\n\nMohon tulis nama lengkap sesuai data resmi agar tidak salah verifikasi. Terima kasih.';
+            await kirimDmDenganLog(sock, targets, fallbackSender, teks, dmLogs);
+            continue;
+        }
+
+        namaDitolak.push(n);
+        alasanLog.push(`${n} (tidak ditemukan di CSV)`);
+        const targets = fallbackSender ? [fallbackSender] : [];
+        const teks = 'Halo, nama *' + n + '* pada *' + judulList + '* belum ditemukan di data peserta resmi.\n\nMohon tulis nama lengkap sesuai data anggota yang terdaftar (atau hubungi admin). Terima kasih.';
+        await kirimDmDenganLog(sock, targets, fallbackSender, teks, dmLogs);
+    }
+
+    return { namaLolos, namaDitolak, sudahTerdaftar, normalisasiLogs, alasanLog, dmLogs };
 }
 
 function tglWIB() {
@@ -264,4 +334,4 @@ async function prosesPerintahLunas(sock, msg, namaTarget) {
     return res;
 }
 
-module.exports = { bacaDataCsv, simpanDataCsv, cekStatusLunas, filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, kirimJapriPembatalan, eksekusiRefund };
+module.exports = { bacaDataCsv, simpanDataCsv, cariAnggotaCsv, cekStatusLunas, filterDanJapriBelumBayar, prosesPerintahLunas, eksekusiLunas, tandaiBatalPendingRefund, kirimJapriPembatalan, eksekusiRefund };

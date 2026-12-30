@@ -445,9 +445,19 @@ async function prosesPesanMasuk(sock, chatId, msg, text, ts) {
     const existing = new Set(listData.entries.map(e => e.name.toLowerCase()));
     const baru = parsed.names.map(n => n.trim()).filter(n => n && !existing.has(n.toLowerCase()));
 
-    const { namaLolos, namaDitolak, dmLogs } = await filterDanJapriBelumBayar(sock, msg, `${listData.header || listData.title} (${listTag})`, baru);
+    const labelList = listData.header
+        ? listData.header
+        : (listData.title.toLowerCase().includes(listTag.toLowerCase()) ? listData.title : `${listData.title} (${listTag})`);
+    const { namaLolos, namaDitolak, normalisasiLogs, alasanLog, dmLogs } = await filterDanJapriBelumBayar(
+        sock,
+        msg,
+        labelList,
+        baru,
+        existing
+    );
     if (dmLogs && dmLogs.length) tulisLog(`📩 [JAPRI] ${dmLogs.join(' | ')}`);
     for (const nama of namaLolos) {
+        if (existing.has(nama.toLowerCase())) continue;
         existing.add(nama.toLowerCase());
         listData.entries.push({ name: nama, timestamp: ts });
     }
@@ -457,7 +467,10 @@ async function prosesPesanMasuk(sock, chatId, msg, text, ts) {
 
     const resmi = formatDaftarResmi(listData);
     if (bersih.replace(/\s+/g, ' ').trim().toLowerCase() !== resmi.replace(/\s+/g, ' ').trim().toLowerCase()) {
-        const alasan = namaDitolak.length ? `Pendaftaran ${namaDitolak.join(', ')} ditolak (belum bayar, notif dikirim japri).` : `Ada nama sebelumnya yang terlewat saat copas.`;
+        const parts = [];
+        if (normalisasiLogs && normalisasiLogs.length) parts.push(`Normalisasi nama: ${normalisasiLogs.join(', ')}`);
+        if (alasanLog && alasanLog.length) parts.push(`Ditolak: ${alasanLog.join(', ')}`);
+        const alasan = parts.length ? parts.join(' | ') : 'Urutan atau nama sebelumnya disesuaikan.';
         await sock.sendMessage(chatId, { text: resmi });
         tulisLog(`🛠️ [KOREKSI] List ${listData.header || listTag} diperbarui (${alasan})`);
     } else {
